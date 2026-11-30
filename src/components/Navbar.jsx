@@ -1,136 +1,179 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, ArrowUpRight } from "lucide-react";
+import { Menu, X, FileText } from "lucide-react";
+import { NAV_ITEMS } from "../data/portfolioData";
 
-export default function Navbar() {
+export default function Navbar({ onOpenResume }) {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [activeId, setActiveId] = useState("home");
   const [scrollProgress, setScrollProgress] = useState(0);
-
-  const navLinks = [
-    { name: "Home", href: "#home" },
-    { name: "About", href: "#about" },
-    { name: "Skills", href: "#skills" },
-    { name: "Projects", href: "#projects" },
-    { name: "Contact", href: "#contact" }
-  ];
 
   useEffect(() => {
     const handleScroll = () => {
-      // Background shading on scroll
-      if (window.scrollY > 50) {
-        setScrolled(true);
-      } else {
-        setScrolled(false);
-      }
-
-      // Scroll progress percentage calculation
-      const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-      if (totalHeight > 0) {
-        setScrollProgress((window.scrollY / totalHeight) * 100);
-      }
+      setScrolled(window.scrollY > 32);
+      const total = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollProgress(total > 0 ? Math.min(100, (window.scrollY / total) * 100) : 0);
     };
 
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
     return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    const sections = NAV_ITEMS.map((item) => document.getElementById(item.id)).filter(Boolean);
+    if (!sections.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target?.id) {
+          setActiveId(visible[0].target.id);
+        }
+      },
+      { rootMargin: "-25% 0px -55% 0px", threshold: [0.1, 0.35, 0.6] }
+    );
+
+    sections.forEach((sec) => observer.observe(sec));
+    return () => observer.disconnect();
   }, []);
 
   return (
     <>
-      {/* Top Scroll Progress Indicator */}
-      <div className="fixed top-0 left-0 w-full h-[3px] bg-[#0c0a1e] z-[9999]">
-        <div 
-          className="h-full bg-gradient-to-r from-cyber-cyan via-cyber-violet to-cyber-amber" 
+      {/* Subtle top scroll progress bar */}
+      <div className="fixed top-0 left-0 right-0 h-[2px] bg-white/[0.04] z-[60] pointer-events-none">
+        <div
+          className="h-full bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500 transition-[width] duration-100"
           style={{ width: `${scrollProgress}%` }}
         />
       </div>
 
-      <nav
-        className={`fixed top-4 left-1/2 -translate-x-1/2 w-[92%] max-w-6xl rounded-2xl z-[999] transition-all duration-300 ${
-          scrolled
-            ? "bg-[#0b091db8] backdrop-blur-xl border border-white/5 shadow-2xl py-3"
-            : "bg-transparent border border-transparent py-5"
-        }`}
-      >
-        <div className="px-6 md:px-8 flex justify-between items-center">
-          {/* Logo link */}
-          <a href="#home" className="flex items-center gap-2 group">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-cyber-cyan to-cyber-violet flex items-center justify-center font-bold text-sm text-[#030014] shadow-lg shadow-cyber-cyan/20 group-hover:shadow-cyber-violet/30 transition-all duration-300">
-              KV
-            </div>
-            <span className="font-mono text-sm tracking-[0.2em] font-semibold text-white group-hover:text-cyber-cyan transition-colors duration-300">
-              VIGNESH
-            </span>
-          </a>
-
-          {/* Desktop NavLinks */}
-          <div className="hidden md:flex items-center gap-8">
-            <ul className="flex items-center gap-6">
-              {navLinks.map((link) => (
-                <li key={link.name}>
-                  <a
-                    href={link.href}
-                    className="font-mono text-xs uppercase tracking-wider text-cyber-muted hover:text-cyber-cyan hover:glow-cyan transition-all duration-300"
-                  >
-                    {link.name}
-                  </a>
-                </li>
-              ))}
-            </ul>
+      <header className="fixed top-4 left-0 right-0 z-50 px-4 sm:px-6 pointer-events-none">
+        <nav
+          aria-label="Primary Navigation"
+          className={`pointer-events-auto mx-auto max-w-6xl rounded-2xl transition-all duration-300 ${
+            scrolled
+              ? "glass-panel py-2.5 px-4 sm:px-6"
+              : "bg-slate-950/35 backdrop-blur-md border border-white/[0.06] py-3 px-4 sm:px-6"
+          }`}
+        >
+          <div className="flex items-center justify-between gap-4">
+            {/* Brand */}
             <a
-              href="/karnavignesh_cv_final.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-1.5 px-4 py-2 font-mono text-xs uppercase tracking-wider text-cyber-cyan border border-cyber-cyan/30 rounded-lg hover:bg-cyber-cyan/10 hover:shadow-[0_0_15px_rgba(0,229,255,0.2)] transition-all duration-300"
+              href="#home"
+              className="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 rounded-lg"
             >
-              Resume <ArrowUpRight className="w-3.5 h-3.5" />
+              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-400 to-violet-500 flex items-center justify-center font-bold text-xs text-slate-950 shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform">
+                KV
+              </div>
+              <div className="flex flex-col leading-none">
+                <span className="font-mono text-xs font-semibold tracking-[0.2em] text-white group-hover:text-cyan-300 transition-colors">
+                  KARNA VIGNESH
+                </span>
+                <span className="text-[10px] text-slate-400 hidden sm:block mt-0.5">
+                  Data · Code · 3D
+                </span>
+              </div>
             </a>
-          </div>
 
-          {/* Mobile Hamburger menu click */}
-          <button
-            onClick={() => setIsOpen(!isOpen)}
-            className="md:hidden text-white hover:text-cyber-cyan transition-colors"
-          >
-            {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
-        </div>
-
-        {/* Mobile menu container */}
-        <AnimatePresence>
-          {isOpen && (
-            <motion.div
-              className="absolute top-[105%] left-0 w-full bg-[#0a081aee] backdrop-blur-xl border border-white/5 rounded-2xl py-6 px-8 flex flex-col gap-6 md:hidden shadow-2xl"
-              initial={{ opacity: 0, y: -15 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -15 }}
-              transition={{ duration: 0.2 }}
-            >
-              <ul className="flex flex-col gap-4">
-                {navLinks.map((link) => (
-                  <li key={link.name}>
+            {/* Desktop Nav */}
+            <ul className="hidden lg:flex items-center gap-1">
+              {NAV_ITEMS.map((item) => {
+                const isActive = activeId === item.id;
+                return (
+                  <li key={item.id}>
                     <a
-                      href={link.href}
-                      onClick={() => setIsOpen(false)}
-                      className="block font-mono text-sm uppercase tracking-wider text-cyber-muted hover:text-cyber-cyan transition-colors"
+                      href={`#${item.id}`}
+                      className={`relative px-3.5 py-2 rounded-xl text-xs font-medium tracking-wide transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${
+                        isActive ? "text-cyan-300" : "text-slate-300 hover:text-white"
+                      }`}
                     >
-                      {link.name}
+                      {isActive && (
+                        <motion.span
+                          layoutId="navActivePill"
+                          className="absolute inset-0 rounded-xl bg-white/[0.07] border border-cyan-400/25"
+                          transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                        />
+                      )}
+                      <span className="relative z-10">{item.label}</span>
                     </a>
                   </li>
-                ))}
-              </ul>
-              <a
-                href="/karnavignesh_cv_final.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 w-full py-3 font-mono text-sm uppercase tracking-wider text-cyber-cyan border border-cyber-cyan/30 rounded-xl hover:bg-cyber-cyan/10 transition-all"
+                );
+              })}
+            </ul>
+
+            {/* Desktop CTA */}
+            <div className="hidden lg:flex items-center gap-3">
+              <button
+                type="button"
+                onClick={onOpenResume}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium text-cyan-200 bg-cyan-400/10 border border-cyan-400/30 hover:bg-cyan-400/20 hover:border-cyan-300/60 transition-all"
               >
-                Resume <ArrowUpRight className="w-4 h-4" />
-              </a>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </nav>
+                <FileText className="w-3.5 h-3.5" />
+                Resume
+              </button>
+            </div>
+
+            {/* Mobile menu toggle */}
+            <button
+              type="button"
+              onClick={() => setIsOpen((v) => !v)}
+              aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={isOpen}
+              className="lg:hidden p-2 rounded-xl bg-white/[0.05] border border-white/10 text-slate-200 hover:text-cyan-300 hover:border-cyan-400/40 transition-colors"
+            >
+              {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
+
+          {/* Mobile Drawer */}
+          <AnimatePresence>
+            {isOpen && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.22 }}
+                className="lg:hidden overflow-hidden"
+              >
+                <div className="pt-4 pb-2 mt-3 border-t border-white/10 flex flex-col gap-1.5">
+                  {NAV_ITEMS.map((item) => {
+                    const isActive = activeId === item.id;
+                    return (
+                      <a
+                        key={item.id}
+                        href={`#${item.id}`}
+                        onClick={() => setIsOpen(false)}
+                        className={`px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                          isActive
+                            ? "bg-cyan-400/12 text-cyan-300 border border-cyan-400/25"
+                            : "text-slate-300 hover:text-white hover:bg-white/[0.04]"
+                        }`}
+                      >
+                        {item.label}
+                      </a>
+                    );
+                  })}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsOpen(false);
+                      onOpenResume();
+                    }}
+                    className="mt-2 inline-flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-medium text-slate-950 bg-cyan-400 hover:bg-cyan-300 transition-colors"
+                  >
+                    <FileText className="w-4 h-4" />
+                    Preview Resume
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </nav>
+      </header>
     </>
   );
 }

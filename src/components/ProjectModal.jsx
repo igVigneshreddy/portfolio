@@ -1,119 +1,181 @@
+import { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ExternalLink, ShieldCheck, CheckCircle } from "lucide-react";
+import { X, ExternalLink, CheckCircle2, Calendar, Layers } from "lucide-react";
 import { Github } from "./Icons";
+import ProjectVisual from "./ProjectVisual";
 
 export default function ProjectModal({ project, onClose }) {
-  if (!project) return null;
+  useEffect(() => {
+    if (!project) return;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [project, onClose]);
 
   return (
     <AnimatePresence>
-      <motion.div
-        className="fixed inset-0 z-[1000] flex items-center justify-center p-4 md:p-6"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-      >
-        {/* Backdrop overlay */}
-        <div 
-          className="absolute inset-0 bg-[#02010bdc] backdrop-blur-md" 
-          onClick={onClose}
-        />
-
-        {/* Modal body container */}
+      {project && (
         <motion.div
-          className="relative w-full max-w-3xl max-h-[85vh] bg-[#0c0a21] border border-white/10 rounded-2xl overflow-y-auto z-10 shadow-2xl"
-          initial={{ scale: 0.9, y: 20, opacity: 0 }}
-          animate={{ scale: 1, y: 0, opacity: 1 }}
-          exit={{ scale: 0.9, y: 20, opacity: 0 }}
-          transition={{ type: "spring", damping: 25, stiffness: 220 }}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${project.title} details`}
+          className="fixed inset-0 z-[110] flex items-end sm:items-center justify-center p-0 sm:p-6"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
         >
-          {/* Header image/gradient */}
-          <div className="relative h-44 md:h-56 bg-gradient-to-tr from-cyber-violet/30 via-cyber-cyan/20 to-black/80 flex items-end p-6 border-b border-white/5">
-            <button
-              onClick={onClose}
-              className="absolute top-4 right-4 p-2 bg-[#12102e] hover:bg-cyber-cyan/20 border border-white/10 hover:border-cyber-cyan/50 text-white rounded-lg transition-colors cursor-none"
-            >
-              <X className="w-5 h-5" />
-            </button>
-            <div>
-              <span className="text-xs uppercase tracking-widest font-mono text-cyber-cyan glow-cyan mb-2 block">
-                {project.category}
-              </span>
-              <h2 className="text-2xl md:text-3xl font-bold text-white leading-tight">
-                {project.title}
-              </h2>
-            </div>
-          </div>
+          {/* Backdrop */}
+          <div
+            className="absolute inset-0 bg-slate-950/85 backdrop-blur-md"
+            onClick={onClose}
+          />
 
-          {/* Body Content */}
-          <div className="p-6 md:p-8 space-y-6">
-            <div>
-              <h3 className="text-xs font-mono uppercase text-cyber-muted tracking-[0.2em] mb-2">Description</h3>
-              <p className="text-cyber-muted text-sm md:text-base leading-relaxed">
-                {project.fullDescription}
-              </p>
-            </div>
+          {/* Modal / Mobile Bottom Sheet */}
+          <motion.div
+            initial={{ y: 36, opacity: 0, scale: 0.97 }}
+            animate={{ y: 0, opacity: 1, scale: 1 }}
+            exit={{ y: 24, opacity: 0, scale: 0.97 }}
+            transition={{ type: "spring", stiffness: 280, damping: 28 }}
+            className="relative z-10 w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-[#080d1c] border border-white/12 shadow-2xl"
+          >
+            {/* Visual Header */}
+            <div className="relative border-b border-white/10">
+              <ProjectVisual type={project.visualType} />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#080d1c] via-[#080d1c]/35 to-transparent" />
 
-            {/* Tech Stack Tags */}
-            <div>
-              <h3 className="text-xs font-mono uppercase text-cyber-muted tracking-[0.2em] mb-3">Key Technologies</h3>
-              <div className="flex flex-wrap gap-2">
-                {project.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="px-3 py-1 bg-cyber-violet/10 border border-cyber-violet/20 hover:border-cyber-violet/60 text-xs font-mono text-cyber-violet rounded-md transition-colors"
-                  >
-                    {tag}
-                  </span>
-                ))}
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close project details"
+                className="absolute top-4 right-4 p-2 rounded-xl bg-slate-950/80 hover:bg-slate-900 border border-white/15 text-slate-200 hover:text-white transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+
+              <div className="absolute bottom-4 left-6 right-6 flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                    <span className="font-mono text-[11px] uppercase tracking-wider text-cyan-300">
+                      {project.category}
+                    </span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-white/[0.08] border border-white/12 font-mono text-[10px] text-slate-200">
+                      {project.status}
+                    </span>
+                  </div>
+                  <h2 className="text-2xl sm:text-3xl font-bold text-white leading-tight">
+                    {project.title}
+                  </h2>
+                </div>
               </div>
             </div>
 
-            {/* Core Deliverables / Features */}
-            <div>
-              <h3 className="text-xs font-mono uppercase text-cyber-muted tracking-[0.2em] mb-3">Features & Metrics</h3>
-              <ul className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-                {project.features.map((feature, i) => (
-                  <li key={i} className="flex items-start gap-2.5 text-cyber-muted">
-                    <CheckCircle className="w-4 h-4 text-cyber-cyan shrink-0 mt-0.5" />
-                    <span>{feature}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            {/* Content */}
+            <div className="p-6 sm:p-8 space-y-6">
+              {/* Overview */}
+              <div className="space-y-2">
+                <h3 className="font-mono text-[11px] uppercase tracking-[0.2em] text-slate-400">
+                  Overview
+                </h3>
+                <p className="text-sm sm:text-base text-slate-200 leading-relaxed">
+                  {project.fullDescription}
+                </p>
+              </div>
 
-            {/* Actions Links */}
-            <div className="pt-6 border-t border-white/5 flex flex-wrap gap-4 items-center justify-between">
-              <span className="text-xs font-mono text-cyber-muted">
-                Completed: <span className="text-white">{project.date}</span>
-              </span>
-              
-              <div className="flex gap-4">
-                {project.github && (
-                  <a
-                    href={project.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 px-4 py-2.5 bg-white/5 hover:bg-white/10 border border-white/10 text-white rounded-lg text-sm transition-colors cursor-none"
-                  >
-                    <Github className="w-4 h-4" /> View Code
-                  </a>
-                )}
-                {project.live && (
-                  <a
-                    href={project.live}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 px-4 py-2.5 bg-cyber-cyan hover:bg-[#00c2d8] text-[#030014] font-semibold rounded-lg text-sm hover:shadow-[0_0_15px_rgba(0,229,255,0.4)] transition-all cursor-none"
-                  >
-                    <ExternalLink className="w-4 h-4" /> Live Demo
-                  </a>
-                )}
+              {/* Problem Statement */}
+              {project.problemStatement && (
+                <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.08] space-y-1.5">
+                  <h3 className="font-mono text-[11px] uppercase tracking-[0.2em] text-cyan-300">
+                    Problem Statement
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    {project.problemStatement}
+                  </p>
+                </div>
+              )}
+
+              {/* Tech Stack */}
+              <div className="space-y-2.5">
+                <h3 className="font-mono text-[11px] uppercase tracking-[0.2em] text-slate-400 flex items-center gap-1.5">
+                  <Layers className="w-3.5 h-3.5 text-violet-400" />
+                  Technologies Used
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {project.technologies.map((tech) => (
+                    <span
+                      key={tech}
+                      className="px-3 py-1.5 rounded-lg bg-cyan-400/10 border border-cyan-400/25 font-mono text-xs text-cyan-200"
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Key Features */}
+              <div className="space-y-2.5">
+                <h3 className="font-mono text-[11px] uppercase tracking-[0.2em] text-slate-400">
+                  Key Features &amp; Scope
+                </h3>
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {project.features.map((feat, idx) => (
+                    <li
+                      key={idx}
+                      className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-300"
+                    >
+                      <CheckCircle2 className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Footer Actions */}
+              <div className="pt-5 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
+                <span className="inline-flex items-center gap-1.5 font-mono text-xs text-slate-400">
+                  <Calendar className="w-3.5 h-3.5 text-cyan-400" />
+                  {project.date}
+                </span>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  {project.github && (
+                    <a
+                      href={project.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/12 text-sm font-medium text-white transition-colors"
+                    >
+                      <Github className="w-4 h-4" />
+                      GitHub Repository
+                    </a>
+                  )}
+                  {project.live && (
+                    <a
+                      href={project.live}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-semibold text-sm transition-colors"
+                    >
+                      <ExternalLink className="w-4 h-4" />
+                      Live Demo
+                    </a>
+                  )}
+                  {!project.github && !project.live && (
+                    <span className="font-mono text-xs text-violet-300 px-3 py-1.5 rounded-lg bg-violet-400/10 border border-violet-400/25">
+                      Prototype in active development
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
-          </div>
+          </motion.div>
         </motion.div>
-      </motion.div>
+      )}
     </AnimatePresence>
   );
 }

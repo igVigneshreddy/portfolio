@@ -1,140 +1,173 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense } from "react";
 import { motion } from "framer-motion";
-import { ChevronDown, Database, Gamepad2, LineChart, FileText } from "lucide-react";
+import { ArrowRight, FileText, Mail, ChevronDown } from "lucide-react";
+import { Github, Linkedin } from "./Icons";
+import { PROFILE } from "../data/portfolioData";
 
-export default function HeroSection() {
-  const roles = ["Data Analyst", "Database Developer", "Game Designer"];
-  const [roleIndex, setRoleIndex] = useState(0);
-  const [displayText, setDisplayText] = useState("");
-  const [isDeleting, setIsDeleting] = useState(false);
+const HeroScene = lazy(() => import("./three/HeroScene"));
 
-  useEffect(() => {
-    let timer;
-    const currentFullRole = roles[roleIndex];
+const fadeUp = {
+  hidden: { opacity: 0, y: 22 },
+  visible: (i = 0) => ({
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.65,
+      delay: 0.08 * i,
+      ease: [0.16, 1, 0.3, 1],
+    },
+  }),
+};
 
-    const tick = () => {
-      if (!isDeleting) {
-        setDisplayText(currentFullRole.substring(0, displayText.length + 1));
-        if (displayText === currentFullRole) {
-          timer = setTimeout(() => setIsDeleting(true), 1500); // Wait on complete role
-        }
-      } else {
-        setDisplayText(currentFullRole.substring(0, displayText.length - 1));
-        if (displayText === "") {
-          setIsDeleting(false);
-          setRoleIndex((prev) => (prev + 1) % roles.length);
-        }
-      }
-    };
-
-    const delta = isDeleting ? 75 : 150;
-    if (!timer) {
-      timer = setTimeout(tick, delta);
-    }
-
-    return () => clearTimeout(timer);
-  }, [displayText, isDeleting, roleIndex]);
-
+export default function HeroSection({ onOpenResume }) {
   return (
-    <section 
-      id="home" 
-      className="relative min-h-screen flex items-center justify-center pt-24 px-4 overflow-hidden"
+    <section
+      id="home"
+      className="relative min-h-screen flex flex-col justify-center pt-28 pb-16 sm:pt-32 sm:pb-20"
     >
-      {/* Background gradients */}
-      <div className="absolute top-[20%] left-[10%] w-[350px] h-[350px] bg-cyber-cyan/10 rounded-full filter blur-[100px] animate-pulse-slow" />
-      <div className="absolute bottom-[20%] right-[10%] w-[400px] h-[400px] bg-cyber-violet/10 rounded-full filter blur-[120px] animate-pulse-slow" />
-
-      {/* Main hero panel layout */}
-      <div className="relative max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center z-10 py-12">
-        <motion.div 
-          className="lg:col-span-7 space-y-6 text-center lg:text-left"
-          initial={{ opacity: 0, x: -50 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.8, cubicBezier: [0.16, 1, 0.3, 1] }}
-        >
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-cyber-cyan/10 border border-cyber-cyan/20 text-cyber-cyan rounded-full font-mono text-xs uppercase tracking-widest">
-            <span className="w-2 h-2 bg-cyber-cyan rounded-full animate-ping" />
-            Available for Internships
-          </div>
-          
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black text-white leading-tight">
-            Hi, I'm <br />
-            <span className="bg-gradient-to-r from-cyber-cyan via-cyber-violet to-cyber-amber bg-clip-text text-transparent">
-              Karna Vignesh
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center">
+        {/* LEFT COLUMN — Typography & Actions */}
+        <div className="lg:col-span-6 xl:col-span-6 space-y-6 text-center lg:text-left z-10">
+          <motion.div
+            custom={0}
+            variants={fadeUp}
+            initial="hidden"
+            animate="visible"
+            className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 backdrop-blur-md"
+          >
+            <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
+            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-cyan-200">
+              {PROFILE.status}
             </span>
-          </h1>
+          </motion.div>
 
-          <div className="h-12 font-mono text-xl sm:text-2xl text-cyber-amber flex items-center justify-center lg:justify-start gap-2">
-            <span>&gt; I build as a</span>
-            <span className="border-r-2 border-cyber-amber pr-1 animate-pulse">
-              {displayText}
-            </span>
-          </div>
+          <motion.div custom={1} variants={fadeUp} initial="hidden" animate="visible" className="space-y-2.5">
+            <p className="font-mono text-xs sm:text-sm uppercase tracking-[0.3em] text-cyan-400">
+              {PROFILE.greeting}
+            </p>
+            <h1 className="text-4xl sm:text-6xl xl:text-[4.25rem] font-bold tracking-tight leading-[1.04] text-gradient-primary">
+              KARNA VIGNESH
+            </h1>
+          </motion.div>
 
-          <p className="text-cyber-muted text-sm sm:text-base leading-relaxed max-w-xl mx-auto lg:mx-0">
-            A B.Tech Computer Science student at Lovely Professional University. I bridge the gap between heavy database architectures and engaging interactive frontends.
-          </p>
+          <motion.p
+            custom={2}
+            variants={fadeUp}
+            initial="hidden"
+            animate="visible"
+            className="text-base sm:text-lg font-medium text-slate-200 tracking-wide"
+          >
+            {PROFILE.designation}
+          </motion.p>
 
-          <div className="flex flex-wrap gap-4 items-center justify-center lg:justify-start pt-4">
+          <motion.p
+            custom={3}
+            variants={fadeUp}
+            initial="hidden"
+            animate="visible"
+            className="text-sm sm:text-base text-slate-400 leading-relaxed max-w-xl mx-auto lg:mx-0"
+          >
+            {PROFILE.intro}
+          </motion.p>
+
+          {/* Primary Actions */}
+          <motion.div
+            custom={4}
+            variants={fadeUp}
+            initial="hidden"
+            animate="visible"
+            className="flex flex-wrap items-center justify-center lg:justify-start gap-3.5 pt-2"
+          >
             <a
               href="#projects"
-              className="px-6 py-3 bg-cyber-cyan text-cyber-bg font-semibold rounded-xl hover:shadow-[0_0_20px_rgba(0,229,255,0.4)] hover:scale-105 hover:bg-[#00c5db] transition-all duration-300 flex items-center gap-2 cursor-none"
+              className="group inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-semibold text-sm shadow-lg shadow-cyan-500/20 hover:shadow-cyan-400/35 hover:scale-[1.02] active:scale-[0.99] transition-all"
             >
-              Explore Projects
+              Explore My Work
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </a>
+
+            <button
+              type="button"
+              onClick={onOpenResume}
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white/[0.04] border border-white/12 text-slate-100 font-medium text-sm hover:bg-white/[0.08] hover:border-cyan-400/40 transition-all"
+            >
+              <FileText className="w-4 h-4 text-cyan-300" />
+              View / Download Resume
+            </button>
+          </motion.div>
+
+          {/* Secondary Links */}
+          <motion.div
+            custom={5}
+            variants={fadeUp}
+            initial="hidden"
+            animate="visible"
+            className="flex items-center justify-center lg:justify-start gap-3 pt-3"
+          >
+            <a
+              href={PROFILE.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub Profile"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.03] border border-white/[0.08] text-xs font-medium text-slate-300 hover:text-white hover:border-cyan-400/40 hover:bg-cyan-400/10 transition-all"
+            >
+              <Github className="w-4 h-4" />
+              GitHub
             </a>
             <a
-              href="#contact"
-              className="px-6 py-3 bg-transparent border border-white/10 hover:border-cyber-violet/50 hover:bg-cyber-violet/10 text-white font-medium rounded-xl hover:shadow-[0_0_20px_rgba(139,92,246,0.15)] transition-all duration-300 flex items-center gap-2 cursor-none"
+              href={PROFILE.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn Profile"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.03] border border-white/[0.08] text-xs font-medium text-slate-300 hover:text-white hover:border-violet-400/40 hover:bg-violet-400/10 transition-all"
             >
-              Get in Touch
+              <Linkedin className="w-4 h-4" />
+              LinkedIn
             </a>
-          </div>
-        </motion.div>
+            <a
+              href={`mailto:${PROFILE.email}`}
+              aria-label="Send Email to Karna Vignesh"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.03] border border-white/[0.08] text-xs font-medium text-slate-300 hover:text-white hover:border-blue-400/40 hover:bg-blue-400/10 transition-all"
+            >
+              <Mail className="w-4 h-4" />
+              Email
+            </a>
+          </motion.div>
+        </div>
 
-        {/* Hero Interactive Floating Visual Panel */}
-        <motion.div 
-          className="lg:col-span-5 flex justify-center items-center relative"
-          initial={{ opacity: 0, scale: 0.8 }}
+        {/* RIGHT COLUMN — Interactive 3D Centerpiece */}
+        <motion.div
+          className="lg:col-span-6 xl:col-span-6 relative z-10"
+          initial={{ opacity: 0, scale: 0.94 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1, delay: 0.2 }}
+          transition={{ duration: 0.9, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
         >
-          <div className="relative w-64 h-64 sm:w-80 sm:h-80 rounded-full flex items-center justify-center group">
-            {/* Spinning glowing border rings */}
-            <div className="absolute inset-0 rounded-full border-2 border-dashed border-cyber-cyan/30 animate-[spin_30s_linear_infinite]" />
-            <div className="absolute inset-3 rounded-full border border-double border-cyber-violet/40 animate-[spin_20s_linear_infinite_reverse]" />
-            <div className="absolute inset-10 rounded-full bg-gradient-to-tr from-cyber-cyan/10 to-cyber-violet/10 blur-xl group-hover:scale-110 transition-transform duration-500" />
-            
-            {/* Center Profile Image Frame */}
-            <div className="relative w-[82%] h-[82%] rounded-full overflow-hidden border-4 border-[#030014] shadow-2xl z-10">
-              <img 
-                src="/photo.png" 
-                alt="Karna Vignesh" 
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                onError={(e) => {
-                  e.target.src = "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=400"; // Fallback image if user photo isn't loaded
-                }}
-              />
-            </div>
-
-            {/* Quick floating skill badges */}
-            <div className="absolute -top-3 left-[15%] p-3 bg-[#0d0b25] border border-white/10 rounded-xl shadow-lg z-20 animate-float">
-              <Database className="w-5 h-5 text-cyber-cyan" />
-            </div>
-            <div className="absolute top-[40%] -right-4 p-3 bg-[#0d0b25] border border-white/10 rounded-xl shadow-lg z-20 animate-float [animation-delay:2s]">
-              <LineChart className="w-5 h-5 text-cyber-amber" />
-            </div>
-            <div className="absolute -bottom-2 left-[30%] p-3 bg-[#0d0b25] border border-white/10 rounded-xl shadow-lg z-20 animate-float [animation-delay:4s]">
-              <Gamepad2 className="w-5 h-5 text-cyber-violet" />
-            </div>
-          </div>
+          <Suspense
+            fallback={
+              <div className="w-full h-[360px] sm:h-[440px] lg:h-[520px] flex items-center justify-center">
+                <div className="w-12 h-12 rounded-full border-2 border-cyan-400/30 border-t-cyan-400 animate-spin" />
+              </div>
+            }
+          >
+            <HeroScene />
+          </Suspense>
         </motion.div>
       </div>
 
-      {/* Chevron scroll guide */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1.5 opacity-60 hover:opacity-100 transition-opacity">
-        <span className="text-[10px] font-mono tracking-[0.25em] text-cyber-muted uppercase">Scroll</span>
-        <ChevronDown className="w-4 h-4 text-cyber-cyan animate-bounce" />
-      </div>
+      {/* Scroll Indicator */}
+      <motion.a
+        href="#about"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.9, duration: 0.6 }}
+        aria-label="Scroll to About section"
+        className="mt-10 lg:mt-4 mx-auto inline-flex flex-col items-center gap-1.5 text-slate-400 hover:text-cyan-300 transition-colors"
+      >
+        <span className="font-mono text-[10px] uppercase tracking-[0.28em]">
+          Scroll to explore
+        </span>
+        <ChevronDown className="w-4 h-4 animate-bounce text-cyan-400" />
+      </motion.a>
     </section>
   );
 }

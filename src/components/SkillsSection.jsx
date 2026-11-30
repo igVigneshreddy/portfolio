@@ -1,114 +1,156 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { Database, LineChart, Cpu, Layout } from "lucide-react";
+import { BarChart3, Database, Code2, Box } from "lucide-react";
+import { SKILL_CATEGORIES } from "../data/portfolioData";
+
+const ICONS = {
+  analytics: BarChart3,
+  database: Database,
+  programming: Code2,
+  creative: Box,
+};
+
+const ACCENT_STYLES = {
+  cyan: {
+    iconBox: "bg-cyan-400/10 border-cyan-400/25 text-cyan-300",
+    pill: "hover:border-cyan-400/45 hover:bg-cyan-400/10 hover:text-cyan-200",
+    glow: "from-cyan-400/20 to-transparent",
+  },
+  blue: {
+    iconBox: "bg-blue-400/10 border-blue-400/25 text-blue-300",
+    pill: "hover:border-blue-400/45 hover:bg-blue-400/10 hover:text-blue-200",
+    glow: "from-blue-400/20 to-transparent",
+  },
+  violet: {
+    iconBox: "bg-violet-400/10 border-violet-400/25 text-violet-300",
+    pill: "hover:border-violet-400/45 hover:bg-violet-400/10 hover:text-violet-200",
+    glow: "from-violet-400/20 to-transparent",
+  },
+  emerald: {
+    iconBox: "bg-emerald-400/10 border-emerald-400/25 text-emerald-300",
+    pill: "hover:border-emerald-400/45 hover:bg-emerald-400/10 hover:text-emerald-200",
+    glow: "from-emerald-400/20 to-transparent",
+  },
+};
 
 export default function SkillsSection() {
-  const skillCategories = [
-    {
-      title: "Databases & Backend",
-      icon: <Database className="w-5 h-5 text-cyber-cyan" />,
-      skills: [
-        { name: "MySQL / SQL Standard", level: 90 },
-        { name: "Relational DB Modeling", level: 85 },
-        { name: "Transaction Control & Triggers", level: 80 },
-        { name: "Python Scripting", level: 85 }
-      ]
-    },
-    {
-      title: "Data Analytics & Libraries",
-      icon: <LineChart className="w-5 h-5 text-cyber-amber" />,
-      skills: [
-        { name: "Pandas & Data Manipulation", level: 80 },
-        { name: "NumPy Array Computing", level: 75 },
-        { name: "Matplotlib Data Visuals", level: 80 },
-        { name: "Scikit-Learn Machine Learning", level: 70 }
-      ]
-    },
-    {
-      title: "3D Design & Game Engines",
-      icon: <Cpu className="w-5 h-5 text-cyber-violet" />,
-      skills: [
-        { name: "Blender 3D Asset Modeling", level: 85 },
-        { name: "Unity Scene Configuration", level: 80 },
-        { name: "C# Controller Scripting", level: 75 },
-        { name: "FBX Rigging & Materials", level: 80 }
-      ]
-    },
-    {
-      title: "Developer Tools & Workflows",
-      icon: <Layout className="w-5 h-5 text-emerald-400" />,
-      skills: [
-        { name: "VS Code & Git / GitHub", level: 90 },
-        { name: "MySQL Workbench", level: 85 },
-        { name: "Jupyter Notebooks", level: 80 },
-        { name: "Problem-Solving & Management", level: 85 }
-      ]
-    }
-  ];
+  const [activeCategory, setActiveCategory] = useState("all");
+
+  const visibleCategories =
+    activeCategory === "all"
+      ? SKILL_CATEGORIES
+      : SKILL_CATEGORIES.filter((c) => c.id === activeCategory);
+
+  const handleCardMove = (e) => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const card = e.currentTarget;
+    const rect = card.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    card.style.transform = `perspective(900px) rotateX(${(-y * 6).toFixed(2)}deg) rotateY(${(x * 6).toFixed(2)}deg) translateY(-3px)`;
+  };
+
+  const handleCardLeave = (e) => {
+    e.currentTarget.style.transform = "perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0px)";
+  };
 
   return (
-    <section id="skills" className="py-24 px-4 relative">
-      <div className="max-w-5xl mx-auto space-y-16">
-        
-        {/* Section Heading */}
-        <div className="space-y-2 text-center md:text-left">
-          <span className="text-xs uppercase tracking-[0.25em] text-cyber-violet font-mono block">
-            // EXPERIENCE
-          </span>
-          <h2 className="text-3xl md:text-4xl font-extrabold text-white">Skills Matrix</h2>
-          <div className="w-12 h-1 bg-gradient-to-r from-cyber-violet to-cyber-cyan rounded-full mt-2 mx-auto md:mx-0" />
-        </div>
+    <section id="skills" className="py-24 sm:py-28 scroll-mt-24">
+      <div className="space-y-12">
+        {/* Header + Interactive Filter */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="space-y-3 max-w-2xl">
+            <span className="font-mono text-xs uppercase tracking-[0.25em] text-cyan-400 block">
+              02 / Technical Skills
+            </span>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight">
+              Tools, Languages &amp; <span className="text-gradient-accent">Capabilities</span>
+            </h2>
+            <p className="text-sm sm:text-base text-slate-400">
+              Technologies used directly across my coursework, SQL database builds, Python EDA notebooks, and Unity/Blender projects.
+            </p>
+          </div>
 
-        {/* Categories Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {skillCategories.map((category, idx) => (
-            <motion.div
-              key={idx}
-              className="glass-card p-6 md:p-8 rounded-2xl border border-white/5 relative group"
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-100px" }}
-              transition={{ duration: 0.6, delay: idx * 0.1 }}
+          <div className="flex flex-wrap gap-2 p-1.5 rounded-2xl bg-white/[0.03] border border-white/[0.08]">
+            <button
+              type="button"
+              onClick={() => setActiveCategory("all")}
+              className={`px-3.5 py-2 rounded-xl text-xs font-medium transition-all ${
+                activeCategory === "all"
+                  ? "bg-cyan-400 text-slate-950 font-semibold shadow-sm"
+                  : "text-slate-300 hover:text-white"
+              }`}
             >
-              {/* Card top-glow line */}
-              <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-cyber-violet/20 to-transparent scale-x-0 group-hover:scale-x-100 transition-transform duration-500" />
-              
-              <div className="flex items-center gap-3 mb-6 pb-4 border-b border-white/5">
-                <div className="p-2.5 bg-white/5 rounded-xl border border-white/10 flex items-center justify-center">
-                  {category.icon}
-                </div>
-                <h3 className="text-lg font-bold text-white tracking-wide">
-                  {category.title}
-                </h3>
-              </div>
-
-              {/* Skills Bars */}
-              <div className="space-y-5">
-                {category.skills.map((skill, sIdx) => (
-                  <div key={sIdx} className="space-y-2">
-                    <div className="flex justify-between items-center text-xs">
-                      <span className="font-semibold text-cyber-muted group-hover:text-white transition-colors duration-300">
-                        {skill.name}
-                      </span>
-                      <span className="font-mono text-cyber-cyan">{skill.level}%</span>
-                    </div>
-
-                    {/* Progress track */}
-                    <div className="w-full h-1.5 bg-[#0e0c21] rounded-full overflow-hidden border border-white/5 relative">
-                      <motion.div
-                        className="h-full bg-gradient-to-r from-cyber-violet to-cyber-cyan rounded-full"
-                        initial={{ width: 0 }}
-                        whileInView={{ width: `${skill.level}%` }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 1.2, ease: "easeOut", delay: sIdx * 0.1 }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </motion.div>
-          ))}
+              All Domains
+            </button>
+            {SKILL_CATEGORIES.map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setActiveCategory(cat.id)}
+                className={`px-3.5 py-2 rounded-xl text-xs font-medium transition-all ${
+                  activeCategory === cat.id
+                    ? "bg-cyan-400 text-slate-950 font-semibold shadow-sm"
+                    : "text-slate-300 hover:text-white"
+                }`}
+              >
+                {cat.title.split(" ")[0]}
+              </button>
+            ))}
+          </div>
         </div>
 
+        {/* Skill Category Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {visibleCategories.map((category, idx) => {
+            const Icon = ICONS[category.id] || Code2;
+            const style = ACCENT_STYLES[category.accent] || ACCENT_STYLES.cyan;
+
+            return (
+              <motion.div
+                key={category.id}
+                layout
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ duration: 0.55, delay: idx * 0.07 }}
+                onMouseMove={handleCardMove}
+                onMouseLeave={handleCardLeave}
+                style={{ transformStyle: "preserve-3d", transition: "transform 0.22s ease-out, border-color 0.3s ease" }}
+                className="glass-card rounded-3xl p-6 sm:p-8 relative overflow-hidden group"
+              >
+                <div
+                  className={`pointer-events-none absolute -top-20 -right-20 w-52 h-52 rounded-full bg-gradient-to-br ${style.glow} blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500`}
+                />
+
+                <div className="flex items-start gap-4 mb-6">
+                  <div className={`w-12 h-12 rounded-2xl border flex items-center justify-center shrink-0 ${style.iconBox}`}>
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg sm:text-xl font-bold text-white">
+                      {category.title}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-slate-400 mt-1">
+                      {category.subtitle}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2.5">
+                  {category.skills.map((skill) => (
+                    <span
+                      key={skill}
+                      className={`px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-medium text-slate-200 bg-white/[0.04] border border-white/[0.08] transition-all duration-200 ${style.pill}`}
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

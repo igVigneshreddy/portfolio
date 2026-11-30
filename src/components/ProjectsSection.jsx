@@ -1,242 +1,298 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Folder, ExternalLink, Code } from "lucide-react";
+import { ArrowUpRight, Sparkles } from "lucide-react";
 import { Github } from "./Icons";
+import { PROJECTS } from "../data/portfolioData";
+import ProjectVisual from "./ProjectVisual";
+import ProjectPreviewPopup from "./ProjectPreviewPopup";
 import ProjectModal from "./ProjectModal";
+
+const CATEGORIES = ["All", "Database & SQL", "Data Analytics", "AI & NLP", "Game Dev & 3D"];
 
 export default function ProjectsSection() {
   const [filter, setFilter] = useState("All");
   const [selectedProject, setSelectedProject] = useState(null);
+  const [hoveredProject, setHoveredProject] = useState(null);
+  const [isTouchDevice, setIsTouchDevice] = useState(false);
 
-  const projects = [
-    {
-      title: "FIFA World Cup Analytics Dashboard",
-      category: "Data Analytics",
-      tags: ["Power BI", "DAX", "Power Query", "Data Modeling"],
-      date: "July 2025",
-      summary: "Historical tournament and team analytics dashboard built in Power BI.",
-      fullDescription: "An end-to-end Power BI analytics dashboard compiling FIFA World Cup matches and tournaments data from 1930 to 2022. Designed a relational model, cleaned raw tables using Power Query, and developed dynamic performance measures using DAX to report title counts, goal distributions, and team win-draw-loss percentages.",
-      features: [
-        "Interactive tournament filtering panels",
-        "Calculated win-rate and goal-average metrics in DAX",
-        "Team-wise attacking vs. defending comparisons",
-        "Normalized multi-table star schema relationships"
-      ],
-      github: "https://github.com/igVigneshreddy/Football-Analytics-Dashboard",
-      live: null
-    },
-    {
-      title: "AI Esports Chatbot & strategic Advisor",
-      category: "Artificial Intelligence",
-      tags: ["Python", "Flask", "Hugging Face API", "Zephyr LLM"],
-      date: "April 2025",
-      summary: "Flask-powered strategic game coach chatbot using Hugging Face endpoints.",
-      fullDescription: "A gaming strategy assistant serving real-time tactical recommendations. Features a Python Flask server communicating with the Hugging Face inference pipeline for the Zephyr-7b-beta model. Includes a neon cyber-themed chat interface with typing status animations.",
-      features: [
-        "Integrated Zephyr-7b-beta model completions",
-        "Flask-proxy API handling async user queries",
-        "Neon border shadows and responsive game theme UI",
-        "Custom Canvas particle background support"
-      ],
-      github: "https://github.com/igVigneshreddy/AI-Esports-Project",
-      live: null
-    },
-    {
-      title: "Horror Hallway Environmental Exploration",
-      category: "Game Dev & 3D",
-      tags: ["Unity Engine", "Blender 3D", "C# Scripting", "Level Design"],
-      date: "June 2025",
-      summary: "First-person atmospheric horror game scene designed in Blender and built in Unity.",
-      fullDescription: "A dark first-person game environment configured in Unity. All structural geometries, walls, and pillars were modeled, textured, and exported from Blender. Scripted C# camera movement, head-bobbing physics, boundary collisions, and collider-triggered jump scares.",
-      features: [
-        "Custom head-bob and step velocity tracking in C#",
-        "High-poly meshes modeled and UV-unwrapped in Blender",
-        "Dynamic collider trigger zones for audio and jump events",
-        "High-contrast ambient fog and volumetric lighting setups"
-      ],
-      github: "https://github.com/igVigneshreddy/Horror-Hallway-project-made-in-blender",
-      live: null
-    },
-    {
-      title: "Student SQL Database Management System",
-      category: "Data Analytics",
-      tags: ["MySQL Workbench", "SQL Procedural", "Database Normalization"],
-      date: "July 2025",
-      summary: "Relational database model tracking registrations, transactions, and metrics.",
-      fullDescription: "A fully normalized MySQL schema designed to coordinate student records, course lists, enrollments, teacher details, fees records, and library borrows. Includes sample transactional checks, automatic unreturned book warnings, and GPA aggregations.",
-      features: [
-        "10-table normalized relational layout",
-        "Integrity checks and table key restrictions",
-        "Advanced join, grouping, and averaging scripts",
-        "Library transaction borrow logs and fine tracking"
-      ],
-      github: "https://github.com/igVigneshreddy/Student-Management-System-SQL",
-      live: null
-    },
-    {
-      title: "Sugarcane Production Yield Analysis",
-      category: "Data Analytics",
-      tags: ["Python", "Pandas", "Matplotlib", "Jupyter Notebook"],
-      date: "April 2025",
-      summary: "Exploratory Data Analysis and regional yield density mapping of agricultural yield data.",
-      fullDescription: "A Python-based data science project analyzing global and regional sugarcane yield trends. Cleans raw dataset spreadsheets, handles missing values, detects and cleans outliers, and plots production charts using Matplotlib.",
-      features: [
-        "Robust outlier filtering and data interpolation",
-        "Regional production yield density density metrics",
-        "Matplotlib trend graphs and yield maps",
-        "Structured Pandas data analytics pipeline"
-      ],
-      github: "https://github.com/igVigneshreddy/Sugarcane-analysis",
-      live: null
+  const pointerRef = useRef({ x: 0, y: 0 });
+  const hoverTimerRef = useRef(null);
+
+  useEffect(() => {
+    const checkTouch = () => {
+      setIsTouchDevice(
+        window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 768
+      );
+    };
+    checkTouch();
+    window.addEventListener("resize", checkTouch);
+    return () => {
+      window.removeEventListener("resize", checkTouch);
+      if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+    };
+  }, []);
+
+  const filteredProjects =
+    filter === "All"
+      ? PROJECTS
+      : PROJECTS.filter((project) => project.category === filter);
+
+  const handleCardEnter = (project, e) => {
+    if (isTouchDevice) return;
+    pointerRef.current = { x: e.clientX, y: e.clientY };
+
+    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+
+    // If switching directly between project cards, transition immediately; otherwise wait 120ms
+    if (hoveredProject) {
+      setHoveredProject(project);
+    } else {
+      hoverTimerRef.current = setTimeout(() => {
+        setHoveredProject(project);
+      }, 120);
     }
-  ];
-
-  const categories = ["All", "Data Analytics", "Artificial Intelligence", "Game Dev & 3D"];
-
-  const filteredProjects = filter === "All" 
-    ? projects 
-    : projects.filter(p => p.category === filter);
-
-  // 3D Card Hover Tilt Mathematics Handler (Framer Motion)
-  const handleMouseMove = (e, ref) => {
-    const card = e.currentTarget;
-    const rect = card.getBoundingClientRect();
-    const x = e.clientX - rect.left - rect.width / 2;
-    const y = e.clientY - rect.top - rect.height / 2;
-    const rX = -(y / (rect.height / 2)) * 10;
-    const rY = (x / (rect.width / 2)) * 10;
-    
-    card.style.transform = `perspective(1000px) rotateX(${rX}deg) rotateY(${rY}deg) scale3d(1.02, 1.02, 1.02)`;
   };
 
-  const handleMouseLeave = (e) => {
+  const handleCardMove = (e) => {
+    pointerRef.current = { x: e.clientX, y: e.clientY };
+
+    if (
+      isTouchDevice ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
     const card = e.currentTarget;
-    card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+    const rect = card.getBoundingClientRect();
+    const relX = (e.clientX - rect.left) / rect.width;
+    const relY = (e.clientY - rect.top) / rect.height;
+    const rotX = -(relY - 0.5) * 7;
+    const rotY = (relX - 0.5) * 7;
+
+    card.style.transform = `perspective(1000px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateY(-4px)`;
+    card.style.setProperty("--mx", `${(relX * 100).toFixed(1)}%`);
+    card.style.setProperty("--my", `${(relY * 100).toFixed(1)}%`);
+  };
+
+  const handleCardLeave = (e) => {
+    if (hoverTimerRef.current) {
+      clearTimeout(hoverTimerRef.current);
+      hoverTimerRef.current = null;
+    }
+    e.currentTarget.style.transform =
+      "perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)";
+    setHoveredProject(null);
+  };
+
+  const handleCardFocus = (project, e) => {
+    if (isTouchDevice) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    pointerRef.current = {
+      x: rect.right - 20,
+      y: rect.top + 32,
+    };
+    setHoveredProject(project);
+  };
+
+  const handleCardBlur = () => {
+    setHoveredProject(null);
   };
 
   return (
-    <section id="projects" className="py-24 px-4 relative">
-      <div className="max-w-5xl mx-auto space-y-16">
-        
-        {/* Heading */}
-        <div className="flex flex-col md:flex-row justify-between items-center gap-6 pb-6 border-b border-white/5">
-          <div className="space-y-2 text-center md:text-left">
-            <span className="text-xs uppercase tracking-[0.25em] text-cyber-cyan font-mono block">
-              // PORTFOLIO
+    <section id="projects" className="py-24 sm:py-28 scroll-mt-24">
+      <div className="space-y-12">
+        {/* Header + Filter Controls */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="space-y-3 max-w-2xl">
+            <span className="font-mono text-xs uppercase tracking-[0.25em] text-cyan-400 block">
+              03 / Selected Projects
             </span>
-            <h2 className="text-3xl md:text-4xl font-extrabold text-white">Project Showcase</h2>
-            <div className="w-12 h-1 bg-gradient-to-r from-cyber-cyan to-cyber-violet rounded-full mt-2 mx-auto md:mx-0" />
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight">
+              Featured <span className="text-gradient-accent">Engineering Work</span>
+            </h2>
+            <p className="text-sm sm:text-base text-slate-400">
+              Hover over any project card for a live floating preview, or click to inspect full architecture, highlights, and repository links.
+            </p>
           </div>
 
-          {/* Categories Filter tab */}
-          <div className="flex flex-wrap justify-center gap-2.5 p-1.5 bg-[#0b091f] border border-white/5 rounded-xl">
-            {categories.map((cat) => (
+          <div className="flex flex-wrap gap-2 p-1.5 rounded-2xl bg-white/[0.03] border border-white/[0.08]">
+            {CATEGORIES.map((cat) => (
               <button
                 key={cat}
+                type="button"
                 onClick={() => setFilter(cat)}
-                className={`px-4 py-2 font-mono text-xs uppercase tracking-wider rounded-lg transition-all cursor-none ${
+                className={`px-3.5 py-2 rounded-xl text-xs font-medium transition-all ${
                   filter === cat
-                    ? "bg-cyber-cyan text-[#030014] font-bold shadow-[0_0_15px_rgba(0,229,255,0.25)]"
-                    : "text-cyber-muted hover:text-white"
+                    ? "bg-cyan-400 text-slate-950 font-semibold shadow-sm"
+                    : "text-slate-300 hover:text-white"
                 }`}
               >
-                {cat === "Artificial Intelligence" ? "AI" : cat === "Game Dev & 3D" ? "3D & Game" : cat}
+                {cat}
               </button>
             ))}
           </div>
         </div>
 
-        {/* Projects Grid */}
-        <motion.div 
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-          layout
-        >
+        {/* Large Visual Project Cards Grid */}
+        <motion.div layout className="grid grid-cols-1 md:grid-cols-2 gap-7">
           <AnimatePresence mode="popLayout">
-            {filteredProjects.map((project) => (
-              <motion.div
-                key={project.title}
+            {filteredProjects.map((project, idx) => (
+              <motion.article
+                key={project.id}
                 layout
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                transition={{ duration: 0.4 }}
-                className="interactive-card flex flex-col justify-between h-[380px] p-6 bg-[#0c0a21] border border-white/5 hover:border-cyber-cyan/30 rounded-2xl cursor-none transition-all duration-300 relative group overflow-hidden"
-                style={{ transformStyle: "preserve-3d" }}
-                onMouseMove={handleMouseMove}
-                onMouseLeave={handleMouseLeave}
-                onClick={() => setSelectedProject(project)}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ duration: 0.5, delay: idx * 0.05 }}
+                tabIndex={0}
+                role="button"
+                aria-label={`View details for ${project.title}`}
+                onMouseEnter={(e) => handleCardEnter(project, e)}
+                onMouseMove={handleCardMove}
+                onMouseLeave={handleCardLeave}
+                onFocus={(e) => handleCardFocus(project, e)}
+                onBlur={handleCardBlur}
+                onClick={() => {
+                  setHoveredProject(null);
+                  setSelectedProject(project);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setHoveredProject(null);
+                    setSelectedProject(project);
+                  }
+                }}
+                style={{
+                  transformStyle: "preserve-3d",
+                  transition: "transform 0.22s ease-out, border-color 0.3s ease",
+                }}
+                className="glass-card rounded-3xl overflow-hidden flex flex-col justify-between group relative cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
               >
-                {/* Visual back-glowing radial */}
-                <div className="absolute inset-0 bg-gradient-to-tr from-cyber-cyan/0 via-cyber-cyan/0 to-cyber-violet/5 group-hover:to-cyber-cyan/5 transition-all duration-500 pointer-events-none" />
-                
-                <div className="space-y-4">
-                  <div className="flex justify-between items-start">
-                    <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-cyber-cyan">
-                      <Folder className="w-5 h-5" />
-                    </div>
-                    <span className="text-[10px] font-mono text-cyber-muted uppercase tracking-wider">
-                      {project.date}
-                    </span>
-                  </div>
+                {/* Cursor-tracked subtle radial sheen */}
+                <div
+                  className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20"
+                  style={{
+                    background:
+                      "radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(34,211,238,0.12), transparent 60%)",
+                  }}
+                />
 
-                  <div className="space-y-2">
-                    <span className="text-[10px] font-mono uppercase text-cyber-cyan tracking-[0.15em] block">
+                {/* Visual Header */}
+                <div className="relative overflow-hidden border-b border-white/[0.08]">
+                  <div className="group-hover:scale-[1.03] transition-transform duration-500">
+                    <ProjectVisual type={project.visualType} />
+                  </div>
+                  <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2 z-10">
+                    <span className="px-2.5 py-1 rounded-full bg-slate-950/80 border border-white/12 backdrop-blur-md font-mono text-[10px] uppercase tracking-wider text-cyan-200">
                       {project.category}
                     </span>
-                    <h3 className="text-lg font-bold text-white leading-tight group-hover:text-cyber-cyan transition-colors">
-                      {project.title}
-                    </h3>
-                    <p className="text-cyber-muted text-xs leading-relaxed line-clamp-3">
-                      {project.summary}
-                    </p>
+                    <span
+                      className={`px-2.5 py-1 rounded-full backdrop-blur-md font-mono text-[10px] border ${
+                        project.status.includes("Prototype")
+                          ? "bg-violet-500/20 border-violet-400/35 text-violet-200"
+                          : "bg-slate-950/80 border-white/12 text-slate-300"
+                      }`}
+                    >
+                      {project.status}
+                    </span>
                   </div>
                 </div>
 
-                <div className="space-y-4 pt-4 border-t border-white/5">
-                  {/* Tag List */}
-                  <div className="flex flex-wrap gap-1.5">
-                    {project.tags.slice(0, 3).map((tag) => (
-                      <span key={tag} className="text-[9px] font-mono px-2 py-0.5 bg-cyber-violet/10 text-cyber-violet rounded border border-cyber-violet/20">
-                        {tag}
+                {/* Card Body */}
+                <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between gap-5 relative z-10">
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[11px] text-slate-400">
+                        {project.date}
                       </span>
-                    ))}
+                      <span className="hidden sm:inline-flex items-center gap-1 font-mono text-[10px] text-cyan-300/80 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <Sparkles className="w-3 h-3" />
+                        Hover Preview Active
+                      </span>
+                    </div>
+
+                    <h3 className="text-xl sm:text-2xl font-bold text-white group-hover:text-cyan-200 transition-colors leading-snug">
+                      {project.title}
+                    </h3>
+
+                    <p className="text-sm text-slate-300 leading-relaxed">
+                      {project.shortOverview}
+                    </p>
+
+                    {/* Scannable Impact Metric Pills */}
+                    {project.metrics?.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {project.metrics.map((metric) => (
+                          <span
+                            key={metric}
+                            className="px-2.5 py-1 rounded-md bg-cyan-400/10 border border-cyan-400/25 font-mono text-[10px] font-medium text-cyan-200"
+                          >
+                            {metric}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
 
-                  {/* Actions buttons */}
-                  <div className="flex justify-between items-center text-xs pt-1">
-                    <span className="text-cyber-cyan group-hover:glow-cyan font-mono text-[10px] uppercase tracking-wider flex items-center gap-1">
-                      <Code className="w-3.5 h-3.5" /> Details
-                    </span>
-                    <div className="flex gap-3 pointer-events-auto" onClick={(e) => e.stopPropagation()}>
-                      {project.github && (
-                        <a
-                          href={project.github}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="p-1.5 bg-white/5 hover:bg-white/10 border border-white/10 text-white rounded-lg transition-colors cursor-none"
-                          title="View Repository"
+                  <div className="space-y-4 pt-4 border-t border-white/[0.07]">
+                    {/* Tech Stack */}
+                    <div className="flex flex-wrap gap-1.5">
+                      {project.technologies.map((tech) => (
+                        <span
+                          key={tech}
+                          className="px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/[0.08] font-mono text-[11px] text-slate-300"
                         >
-                          <Github className="w-3.5 h-3.5" />
-                        </a>
-                      )}
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+
+                    {/* Footer Actions */}
+                    <div className="flex items-center justify-between gap-3 pt-1">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-300 group-hover:text-cyan-200 transition-colors">
+                        View Project
+                        <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                      </span>
+
+                      <div
+                        className="flex items-center gap-2"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {project.github && (
+                          <a
+                            href={project.github}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`View ${project.title} on GitHub`}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 text-xs font-medium text-slate-200 hover:text-white transition-colors"
+                          >
+                            <Github className="w-3.5 h-3.5" />
+                            GitHub
+                          </a>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </div>
-
-              </motion.div>
+              </motion.article>
             ))}
           </AnimatePresence>
         </motion.div>
-
-        {/* Detailed Modal Window */}
-        {selectedProject && (
-          <ProjectModal
-            project={selectedProject}
-            onClose={() => setSelectedProject(null)}
-          />
-        )}
-
       </div>
+
+      {/* Desktop Cursor-Following Floating Preview Popup */}
+      {!isTouchDevice && !selectedProject && (
+        <ProjectPreviewPopup project={hoveredProject} pointerRef={pointerRef} />
+      )}
+
+      {/* Detailed Project Presentation Modal (also serves mobile tap preview) */}
+      <ProjectModal
+        project={selectedProject}
+        onClose={() => setSelectedProject(null)}
+      />
     </section>
   );
 }

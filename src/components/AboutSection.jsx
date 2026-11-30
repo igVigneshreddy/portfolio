@@ -1,152 +1,149 @@
+import { lazy, Suspense } from "react";
 import { motion } from "framer-motion";
-import { GraduationCap, Award, Calendar, BookOpen, Star } from "lucide-react";
+import { Star, GraduationCap, Compass, Layers } from "lucide-react";
+import { ABOUT_STATS, PROFILE } from "../data/portfolioData";
+
+const LiquidPortrait = lazy(() => import("./three/LiquidPortrait"));
 
 export default function AboutSection() {
-  const stats = [
-    { value: "5★", label: "MySQL Gold Badge", desc: "HackerRank rating" },
-    { value: "10+", label: "SQL Tables Schema", desc: "Relational DB design" },
-    { value: "4+", label: "Key Projects", desc: "Built end-to-end" },
-    { value: "1", label: "3D walkthrough", desc: "Designed in Unity" }
-  ];
-
-  const education = [
-    {
-      role: "Bachelor of Technology — CSE",
-      institution: "Lovely Professional University (Phagwara, Punjab)",
-      period: "August 2023 - Present",
-      metrics: "CGPA: 6.0",
-      description: "Focused on database modeling, software architecture, algorithm design, and frontend development."
-    },
-    {
-      role: "Intermediate (Class XII)",
-      institution: "Cochin Public School (Thrikakkara, Cochin)",
-      period: "April 2020 - March 2022",
-      metrics: "Percentage: 72%",
-      description: "Specialized in Science, Mathematics, and Computer Science studies."
-    },
-    {
-      role: "Matriculation (Class X)",
-      institution: "Cochin Public School (Thrikakkara, Cochin)",
-      period: "April 2018 - March 2020",
-      metrics: "Percentage: 74%",
-      description: "Foundational general education and computer application basics."
-    }
-  ];
-
-  const containerVariants = {
-    hidden: {},
-    visible: {
-      transition: { staggerChildren: 0.15 }
-    }
-  };
-
-  const cardVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 100, damping: 15 } }
-  };
-
   return (
-    <section id="about" className="py-24 px-4 relative">
-      <div className="max-w-5xl mx-auto space-y-16">
-        
-        {/* Title */}
-        <div className="space-y-2 text-center md:text-left">
-          <span className="text-xs uppercase tracking-[0.25em] text-cyber-cyan font-mono block">
-            // BACKGROUND
+    <section id="about" className="py-24 sm:py-28 scroll-mt-24">
+      <div className="space-y-14">
+        {/* Section Header */}
+        <div className="space-y-3 max-w-2xl">
+          <span className="font-mono text-xs uppercase tracking-[0.25em] text-cyan-400 block">
+            01 / About Me
           </span>
-          <h2 className="text-3xl md:text-4xl font-extrabold text-white">About Me</h2>
-          <div className="w-12 h-1 bg-gradient-to-r from-cyber-cyan to-cyber-violet rounded-full mt-2 mx-auto md:mx-0" />
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight">
+            Bridging <span className="text-gradient-accent">Analytical Rigor</span> &amp; Interactive 3D Craft
+          </h2>
         </div>
 
-        {/* Stats Grid */}
-        <motion.div 
-          className="grid grid-cols-2 md:grid-cols-4 gap-6"
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
-        >
-          {stats.map((stat, index) => (
-            <motion.div
-              key={index}
-              className="glass-card p-6 rounded-2xl border border-white/5 flex flex-col items-center justify-center text-center relative group overflow-hidden"
-              variants={cardVariants}
-              whileHover={{ y: -5 }}
-            >
-              <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-cyber-cyan/30 to-transparent scale-x-0 group-hover:scale-x-100 transition-transform duration-500" />
-              <span className="text-3xl md:text-4xl font-black bg-gradient-to-br from-cyber-cyan to-cyber-violet bg-clip-text text-transparent mb-1">
-                {stat.value}
-              </span>
-              <span className="text-xs font-semibold text-white tracking-wide">
-                {stat.label}
-              </span>
-              <span className="text-[10px] text-cyber-muted mt-1 font-mono">
-                {stat.desc}
-              </span>
-            </motion.div>
-          ))}
-        </motion.div>
-
-        {/* Bio & Education Columns */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          
-          {/* Bio Column */}
-          <div className="lg:col-span-5 space-y-6">
-            <h3 className="text-xl font-bold text-white flex items-center gap-2">
-              <Award className="w-5 h-5 text-cyber-cyan" /> Accomplishments
-            </h3>
-            <p className="text-cyber-muted text-sm leading-relaxed">
-              I am a driven software developer eager to deploy analytical tools and database architectures. Having earned a **Gold Badge and 5-star rating in MySQL on HackerRank**, I specialize in designing normalized table structures, managing indexes, and writing optimized join queries.
-            </p>
-            <p className="text-cyber-muted text-sm leading-relaxed">
-              Beyond backends, I explore rendering limits. In game engines like Unity, I build environmental walk-throughs using assets that I model, texture, and export using Blender, bridging logic and 3D artwork.
-            </p>
-
-            {/* HackerRank / MySQL card callout */}
-            <div className="p-5 rounded-2xl bg-gradient-to-tr from-cyber-cyan/5 to-cyber-violet/10 border border-cyber-cyan/15 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-cyber-cyan/10 border border-cyber-cyan/30 flex items-center justify-center text-cyber-cyan shrink-0">
-                <Star className="w-6 h-6 fill-cyber-cyan" />
-              </div>
-              <div>
-                <h4 className="text-sm font-bold text-white">MySQL Gold Badge</h4>
-                <p className="text-xs text-cyber-muted mt-0.5">Top-tier coding proficiency rating verified by HackerRank assessments.</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Education Timeline Column */}
-          <div className="lg:col-span-7 space-y-6">
-            <h3 className="text-xl font-bold text-white flex items-center gap-2">
-              <GraduationCap className="w-5 h-5 text-cyber-violet" /> Education Timeline
-            </h3>
-
-            <div className="relative pl-6 border-l border-white/10 space-y-8">
-              {education.map((item, index) => (
-                <div key={index} className="relative group">
-                  {/* Timeline dot */}
-                  <div className="absolute -left-[31px] top-1 w-[11px] h-[11px] rounded-full bg-cyber-bg border-2 border-cyber-violet group-hover:border-cyber-cyan transition-colors" />
-                  
-                  {/* Timeline content */}
-                  <div className="space-y-1.5">
-                    <span className="inline-block px-2.5 py-0.5 bg-cyber-violet/10 border border-cyber-violet/20 text-[10px] font-mono text-cyber-violet rounded-md">
-                      {item.period}
-                    </span>
-                    <h4 className="text-base font-bold text-white group-hover:text-cyber-cyan transition-colors">
-                      {item.role}
-                    </h4>
-                    <div className="flex items-center gap-4 text-xs font-semibold text-cyber-amber">
-                      <span>{item.institution}</span>
-                      <span className="px-2 py-0.5 bg-cyber-amber/15 rounded text-[10px] font-mono border border-cyber-amber/20">{item.metrics}</span>
+        {/* Main Bio + Interactive Liquid Portrait Layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          {/* Interactive Liquid-Ripple Portrait Card */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.65 }}
+            className="lg:col-span-5"
+          >
+            <div className="glass-card rounded-3xl p-4 sm:p-5 relative overflow-hidden group">
+              <div className="relative">
+                <Suspense
+                  fallback={
+                    <div className="aspect-[4/4.3] rounded-2xl overflow-hidden bg-slate-900 border border-white/10">
+                      <img
+                        src={PROFILE.photoUrl}
+                        alt="Portrait of Karna Vignesh"
+                        loading="lazy"
+                        className="w-full h-full object-cover object-top"
+                      />
                     </div>
-                    <p className="text-cyber-muted text-xs leading-relaxed mt-2 pt-1 border-t border-white/5">
-                      {item.description}
+                  }
+                >
+                  <LiquidPortrait
+                    imageUrl={PROFILE.photoUrl}
+                    alt="Portrait of Karna Vignesh"
+                  />
+                </Suspense>
+
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 rounded-b-2xl bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-transparent z-20" />
+                <div className="pointer-events-none absolute bottom-3.5 left-3.5 right-3.5 z-20 flex items-center justify-between gap-2">
+                  <div>
+                    <p className="text-sm font-semibold text-white">{PROFILE.name}</p>
+                    <p className="text-[11px] font-mono text-cyan-300">
+                      B.Tech CSE · Lovely Professional University
                     </p>
                   </div>
                 </div>
-              ))}
+              </div>
             </div>
-          </div>
-          
+          </motion.div>
+
+          {/* Bio Narrative */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.65, delay: 0.1 }}
+            className="lg:col-span-7 space-y-6"
+          >
+            <div className="space-y-4 text-slate-300 text-sm sm:text-base leading-relaxed">
+              <p>
+                I am a <strong className="text-white font-semibold">B.Tech Computer Science and Engineering</strong> student at{" "}
+                <strong className="text-white font-semibold">Lovely Professional University, Punjab</strong>, focused on turning structured datasets into actionable insights and building interactive technical experiences.
+              </p>
+              <p>
+                On the analytical side, I work with <strong className="text-cyan-200 font-medium">Python, MySQL, MongoDB, Pandas, NumPy, Matplotlib, PySpark, and Power BI</strong> to design normalized schemas, clean real-world datasets, and deliver clear visual insights. I hold a{" "}
+                <strong className="text-white font-semibold">5-Star Gold Badge in MySQL on HackerRank</strong> along with certifications from freeCodeCamp, E-Box, and DataCamp.
+              </p>
+              <p>
+                Alongside analytics and database engineering, I build interactive 3D worlds using{" "}
+                <strong className="text-violet-200 font-medium">Unity, C#, C++, and Blender</strong>—configuring low-poly environments, baked lighting, occlusion culling, and first-person gameplay mechanics.
+              </p>
+            </div>
+
+            {/* Focus Pillars */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+              <div className="glass-card rounded-2xl p-4 flex items-start gap-3.5">
+                <div className="w-10 h-10 rounded-xl bg-cyan-400/10 border border-cyan-400/25 flex items-center justify-center text-cyan-300 shrink-0">
+                  <Star className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-semibold text-white">5★ MySQL Gold Badge</h3>
+                  <p className="text-xs text-slate-400 mt-1">
+                    Verified SQL problem-solving rating on HackerRank (Jun 2025).
+                  </p>
+                </div>
+              </div>
+
+              <div className="glass-card rounded-2xl p-4 flex items-start gap-3.5">
+                <div className="w-10 h-10 rounded-xl bg-violet-400/10 border border-violet-400/25 flex items-center justify-center text-violet-300 shrink-0">
+                  <Layers className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-semibold text-white">Analytical + Creative</h3>
+                  <p className="text-xs text-slate-400 mt-1">
+                    Combining SQL/PySpark analytics with Unity &amp; Blender 3D systems.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4 pt-1 text-xs font-mono text-slate-400">
+              <span className="inline-flex items-center gap-1.5">
+                <GraduationCap className="w-4 h-4 text-cyan-400" />
+                Pursuing B.Tech CSE (CGPA: 6.62)
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Compass className="w-4 h-4 text-violet-400" />
+                {PROFILE.location}
+              </span>
+            </div>
+          </motion.div>
+        </div>
+
+        {/* Verified Stats Strip */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          {ABOUT_STATS.map((stat, idx) => (
+            <motion.div
+              key={stat.label}
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.5, delay: idx * 0.08 }}
+              whileHover={{ y: -4 }}
+              className="glass-card rounded-2xl p-5 sm:p-6 text-center sm:text-left"
+            >
+              <div className="text-3xl sm:text-4xl font-bold text-gradient-accent">
+                {stat.value}
+              </div>
+              <div className="text-sm font-semibold text-white mt-1.5">{stat.label}</div>
+              <div className="text-xs text-slate-400 mt-1">{stat.detail}</div>
+            </motion.div>
+          ))}
         </div>
       </div>
     </section>

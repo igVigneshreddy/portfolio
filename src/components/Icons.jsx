@@ -1,5 +1,3 @@
-import React from 'react';
-
 export function Github({ className = "w-5 h-5", ...props }) {
   return (
     <svg
