@@ -248,6 +248,7 @@ export const PROJECTS = [
     date: "Unity Play Release",
     visualType: "sonar-world",
     visualLabel: "Sonar Echolocation WebGL Build",
+    gameplayGif: assetUrl("silent-world-gameplay.gif"),
     metrics: ["Sonar Navigation", "WebGL Build", "Playable Live"],
     shortOverview:
       "A 3D survival game concept built in Unity around echolocation and sonar-based navigation.",

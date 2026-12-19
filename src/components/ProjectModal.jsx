@@ -47,7 +47,15 @@ export default function ProjectModal({ project, onClose }) {
           >
             {/* Visual Header */}
             <div className="relative border-b border-white/10">
-              <ProjectVisual type={project.visualType} />
+              {project.gameplayGif ? (
+                <img
+                  src={project.gameplayGif}
+                  alt={`${project.title} gameplay loop`}
+                  className="w-full h-56 sm:h-64 object-cover block"
+                />
+              ) : (
+                <ProjectVisual type={project.visualType} />
+              )}
               <div className="absolute inset-0 bg-gradient-to-t from-[#080d1c] via-[#080d1c]/35 to-transparent" />
 
               <button

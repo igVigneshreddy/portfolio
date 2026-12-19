@@ -114,7 +114,15 @@ export default function ProjectPreviewPopup({ project, pointerRef }) {
                   transition={{ duration: 0.28 }}
                   style={{ x: smoothParallaxX, y: smoothParallaxY }}
                 >
-                  <ProjectVisual type={project.visualType} compact />
+                  {project.gameplayGif ? (
+                    <img
+                      src={project.gameplayGif}
+                      alt={`${project.title} gameplay preview`}
+                      className="w-full h-40 object-cover block"
+                    />
+                  ) : (
+                    <ProjectVisual type={project.visualType} compact />
+                  )}
                 </motion.div>
 
                 {/* Top pill indicator */}

@@ -228,6 +228,23 @@ export default function ProjectsSection() {
                       {project.shortOverview}
                     </p>
 
+                    {/* Embedded Looping Gameplay GIF (beneath description, above tech stack) */}
+                    {project.gameplayGif && (
+                      <div className="relative mt-3 overflow-hidden rounded-2xl border border-white/10 group-hover:border-[#00e5ff]/40 bg-slate-950/80 shadow-inner transition-colors duration-300">
+                        <img
+                          src={project.gameplayGif}
+                          alt={`${project.title} looping gameplay preview`}
+                          loading="lazy"
+                          className="w-full aspect-video object-cover block"
+                        />
+                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/45 via-transparent to-transparent" />
+                        <span className="pointer-events-none absolute bottom-2 right-2.5 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-950/80 border border-cyan-400/30 backdrop-blur-md font-mono text-[9px] uppercase tracking-wider text-cyan-200">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#00e5ff] animate-pulse" />
+                          Gameplay Loop
+                        </span>
+                      </div>
+                    )}
+
                     {/* Scannable Impact Metric Pills */}
                     {project.metrics?.length > 0 && (
                       <div className="flex flex-wrap gap-1.5 pt-1">
