@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useMotionValue, useSpring } from "framer-motion";
-import { ArrowUpRight, CheckCircle2, Sparkles } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, Play, Sparkles } from "lucide-react";
 import { Github } from "./Icons";
 import ProjectVisual from "./ProjectVisual";
 
@@ -178,7 +178,12 @@ export default function ProjectPreviewPopup({ project, pointerRef }) {
                     Click card for full details
                     <ArrowUpRight className="w-3 h-3" />
                   </span>
-                  {project.github ? (
+                  {project.live ? (
+                    <span className="inline-flex items-center gap-1 text-emerald-300">
+                      <Play className="w-3 h-3 fill-current" />
+                      {project.liveLabel || "Live Demo"}
+                    </span>
+                  ) : project.github ? (
                     <span className="inline-flex items-center gap-1 text-slate-400">
                       <Github className="w-3 h-3" />
                       GitHub Ready

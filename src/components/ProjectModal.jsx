@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ExternalLink, CheckCircle2, Calendar, Layers } from "lucide-react";
+import { X, ExternalLink, CheckCircle2, Calendar, Layers, Play } from "lucide-react";
 import { Github } from "./Icons";
 import ProjectVisual from "./ProjectVisual";
 
@@ -161,8 +161,12 @@ export default function ProjectModal({ project, onClose }) {
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-semibold text-sm transition-colors"
                     >
-                      <ExternalLink className="w-4 h-4" />
-                      Live Demo
+                      {project.liveLabel?.toLowerCase().includes("play") ? (
+                        <Play className="w-4 h-4 fill-current" />
+                      ) : (
+                        <ExternalLink className="w-4 h-4" />
+                      )}
+                      {project.liveLabel || "Live Demo"}
                     </a>
                   )}
                   {!project.github && !project.live && (

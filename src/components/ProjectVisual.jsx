@@ -190,10 +190,10 @@ export default function ProjectVisual({ type, compact = false }) {
           <circle cx="272" cy="96" r="4" fill="#38bdf8" />
           <circle cx="246" cy="158" r="3" fill="#22d3ee" />
           <text x="18" y="24" fill="#67e8f9" fontSize="8.5" fontFamily="JetBrains Mono">
-            SONAR PULSE · ECHOLOCATION PROTOTYPE
+            SONAR PULSE · ECHOLOCATION WEBGL
           </text>
-          <text x="382" y="204" textAnchor="end" fill="#94a3b8" fontSize="8" fontFamily="JetBrains Mono">
-            UNITY 3D · IN DEVELOPMENT
+          <text x="382" y="204" textAnchor="end" fill="#6ee7b7" fontSize="8" fontFamily="JetBrains Mono">
+            UNITY PLAY · LIVE BROWSER BUILD
           </text>
         </svg>
       </div>

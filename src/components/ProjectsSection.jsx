@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowUpRight, Sparkles } from "lucide-react";
+import { ArrowUpRight, Play, Sparkles } from "lucide-react";
 import { Github } from "./Icons";
 import { PROJECTS } from "../data/portfolioData";
 import ProjectVisual from "./ProjectVisual";
@@ -191,7 +191,9 @@ export default function ProjectsSection() {
                     </span>
                     <span
                       className={`px-2.5 py-1 rounded-full backdrop-blur-md font-mono text-[10px] border ${
-                        project.status.includes("Prototype")
+                        project.status.includes("Playable")
+                          ? "bg-emerald-500/20 border-emerald-400/40 text-emerald-200"
+                          : project.status.includes("Prototype")
                           ? "bg-violet-500/20 border-violet-400/35 text-violet-200"
                           : "bg-slate-950/80 border-white/12 text-slate-300"
                       }`}
@@ -258,9 +260,21 @@ export default function ProjectsSection() {
                       </span>
 
                       <div
-                        className="flex items-center gap-2"
+                        className="flex flex-wrap items-center gap-2"
                         onClick={(e) => e.stopPropagation()}
                       >
+                        {project.live && (
+                          <a
+                            href={project.live}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`${project.liveLabel || "Launch"} ${project.title}`}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-400/15 hover:bg-cyan-400 hover:text-slate-950 border border-cyan-400/40 text-xs font-semibold text-cyan-200 transition-all"
+                          >
+                            <Play className="w-3.5 h-3.5 fill-current" />
+                            {project.liveLabel || "Live Demo"}
+                          </a>
+                        )}
                         {project.github && (
                           <a
                             href={project.github}
