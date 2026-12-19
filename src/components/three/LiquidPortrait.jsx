@@ -247,7 +247,8 @@ function createCyberRevealTexture() {
   // Personal "Behind the Scenes" Reveal Layer (No CV Repetition)
   const codeLines = [
     { text: ">>> identity = 'Karna Vignesh'", color: "#22d3ee" },
-    { text: ">>> mode     = 'Night Owl · Builder'", color: "#e2e8f0" },
+    { text: ">>> fav_game = 'Minecraft'", color: "#34d399" },
+    { text: ">>> hobby    = 'Exploring new tools & tech'", color: "#e2e8f0" },
     { text: "", color: "#94a3b8" },
     { text: "# PERSONAL MOTTO", color: "#a78bfa" },
     { text: '  "Build worlds people feel,', color: "#fbbf24" },
@@ -255,24 +256,25 @@ function createCyberRevealTexture() {
     { text: "", color: "#94a3b8" },
     { text: "# DREAM PROJECT", color: "#a78bfa" },
     { text: "  target  = 'Compact AAA-Quality Game'", color: "#34d399" },
-    { text: "  scope   = 'Tight, atmospheric, high-craft'", color: "#67e8f9" },
-    { text: "  not_gta = True  # Depth > map size", color: "#e2e8f0" },
+    { text: "  not_gta = True  # Depth > map size", color: "#67e8f9" },
     { text: "", color: "#94a3b8" },
-    { text: "// BEHIND THE PIXELS", color: "#64748b" },
-    { text: "while (curiosity > 0) {", color: "#60a5fa" },
-    { text: "  explore(raw_data, 3d_atmosphere);", color: "#e2e8f0" },
-    { text: "  ship_something_memorable();", color: "#34d399" },
-    { text: "}", color: "#60a5fa" },
+    { text: "# LEARNING RIGHT NOW", color: "#a78bfa" },
+    { text: "  n8n  -> Workflow Automation", color: "#60a5fa" },
+    { text: "  ADK  -> Agentic Workflow Automation", color: "#22d3ee" },
+    { text: "", color: "#94a3b8" },
+    { text: "# WHY I BUILD", color: "#a78bfa" },
+    { text: '  "Not a pro yet — building with AI,', color: "#e2e8f0" },
+    { text: '   and learning new skills every day."', color: "#34d399" },
   ];
 
-  ctx.font = "500 21px 'JetBrains Mono', monospace";
-  let ty = 374;
+  ctx.font = "500 20px 'JetBrains Mono', monospace";
+  let ty = 370;
   for (const line of codeLines) {
     if (line.text) {
       ctx.fillStyle = line.color;
       ctx.fillText(line.text, 68, ty);
     }
-    ty += 34;
+    ty += 31;
   }
 
   // Bottom Morse footer strip (DATA · CODE · 3D)

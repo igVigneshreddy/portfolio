@@ -2,44 +2,44 @@ import { useEffect, useRef } from "react";
 
 const CODE_COLUMNS = [
   [
-    "// IDENTITY :: KARNA VIGNESH",
-    "const profile = {",
-    "  degree: 'B.Tech CSE @ LPU (CGPA 6.62)',",
-    "  roots: 'Cochin, Kerala -> Punjab',",
-    "  focus: ['Data Analytics', 'SQL', '3D'],",
-    "};",
+    "// PERSONAL MANIFESTO :: KARNA VIGNESH",
+    "const motto = 'Build worlds people feel,';",
+    "const craft = 'backed by data that makes sense.';",
+    "const hobby = 'Exploring new tools & tech';",
+    "const favoriteGame = 'Minecraft';",
+    "// Building with AI · Learning every day",
   ],
   [
-    "# DATA ANALYTICS & INSIGHTS",
-    "skills = ['Python', 'Pandas', 'NumPy', 'PySpark']",
-    "certs  = ['freeCodeCamp', 'HackerRank 5★']",
-    "eda_rows = 10000  # Sugarcane Yield EDA",
-    "bi_span  = 'FIFA 1930-2022 Power BI'",
-    "print('Turning raw data into clarity')",
+    "# CURRENTLY LEARNING & AUTOMATING",
+    "learning = ['n8n', 'ADK', 'Agentic Workflows']",
+    "mindset  = 'Build with AI, learn through AI'",
+    "while curiosity > 0:",
+    "    discover_new_tech()",
+    "    level_up_every_day()",
   ],
   [
-    "-- DATABASE ENGINEERING (5★ MYSQL GOLD)",
-    "SELECT impact, reliability FROM career",
-    "WHERE skills IN ('MySQL','MongoDB','SQL')",
-    "  AND schemas >= 6 -- 500+ Student Profiles",
-    "  AND badge = 'HackerRank Gold';",
-    "-- E-Box & DataCamp Verified",
-  ],
-  [
-    "// INTERACTIVE 3D & UNITY GAME DEV",
-    "class CreativeTechnologist : MonoBehaviour {",
-    "  string[] tools = { \"Unity\", \"Blender\", \"C#\" };",
-    "  string liveBuild = \"Silent World WebGL\";",
-    "  string goal = \"Open to Internships\";",
+    "// DREAM PROJECT :: COMPACT AAA",
+    "class DreamGame : MonoBehaviour {",
+    "  string scope = \"Focused AAA Experience\";",
+    "  bool giantEmptyMap = false; // Depth > size",
+    "  string fuel = \"AI-Assisted Learning & Craft\";",
     "}",
+  ],
+  [
+    "-- BEHIND THE CURTAIN",
+    "SELECT curiosity, automation, immersion",
+    "FROM mind WHERE favorite_game = 'Minecraft'",
+    "  AND learning IN ('n8n', 'ADK')",
+    "  AND why_build = 'Learning fast with AI';",
+    "-- Not a pro yet — leveling up every build",
   ],
 ];
 
-// Authentic Morse code strips encoding Karna's real profile details
+// Authentic Morse code strips encoding Karna's personal vibe & goals
 const MORSE_ROWS = [
-  "-.- .- .-. -. .-   ...- .. --. -. . ... ....   //   -... - . -.-. ....   -.-. ... .   .-.. .--. ..-",
-  "-.-. --- -.-. .... .. -.   - ---   .--. ..- -. .--- .- -...   //   -- -.-- ... --.- .-..   --. --- .-.. -..",
-  "-.. .- - .-   .- -. .- .-.. -.-- ... -   //   ... .. .-.. . -. -   .-- --- .-. .-.. -..   ...-- -..",
+  "-.- .- .-. -. .-   ...- .. --. -. . ... ....   //   -- .. -. . -.-. .-. .- ..-. -   .-.. --- ...- . .-.",
+  "-.-. --- -- .--. .- -.-. -   .- .- .-   --. .- -- .   //   -. ---.. -.   .- -. -..   .- -.. -.-",
+  "-... ..- .. .-.. -..   .-- --- .-. .-.. -.. ...   .--. . --- .--. .-.. .   ..-. . . .-..",
 ];
 
 export default function CyberBackgroundLayer() {
