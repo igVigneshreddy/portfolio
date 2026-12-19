@@ -244,25 +244,25 @@ function createCyberRevealTexture() {
   ctx.lineTo(w - 68, 320);
   ctx.stroke();
 
-  // Python Traceback + Code Terminal Easter Egg
+  // Meaningful Personal Profile Terminal Block
   const codeLines = [
-    { text: ">>> from developer import KarnaVignesh", color: "#22d3ee" },
-    { text: ">>> dev = KarnaVignesh(mysql='5★ Gold', cgpa=6.62)", color: "#e2e8f0" },
-    { text: ">>> dev.run_pipeline(['Python', 'SQL', 'Unity3D'])", color: "#34d399" },
+    { text: ">>> profile = Developer('Karna Vignesh')", color: "#22d3ee" },
+    { text: ">>> profile.education = 'B.Tech CSE · LPU (6.62)'", color: "#e2e8f0" },
+    { text: ">>> profile.from_city = 'Cochin, Kerala'", color: "#34d399" },
     { text: "", color: "#94a3b8" },
-    { text: "Traceback (most recent call last):", color: "#f87171" },
-    { text: '  File "sleep_schedule.py", line 42, in <module>', color: "#fca5a5" },
-    { text: "    pause_coding(hours=8)", color: "#e2e8f0" },
-    { text: 'RuntimeError: StillBuilding("Silent World WebGL")', color: "#fbbf24" },
+    { text: "# VERIFIED MILESTONES", color: "#a78bfa" },
+    { text: "  - 5★ Gold Badge in MySQL (HackerRank)", color: "#fbbf24" },
+    { text: "  - Data Analysis with Python (freeCodeCamp)", color: "#67e8f9" },
+    { text: "  - Complete MySQL Developer (E-Box)", color: "#e2e8f0" },
     { text: "", color: "#94a3b8" },
-    { text: "-- Relational Analytics Engine", color: "#64748b" },
-    { text: "SELECT insight, immersion FROM projects", color: "#a78bfa" },
-    { text: "WHERE stack IN ('Python','MySQL','Blender','Unity')", color: "#67e8f9" },
-    { text: "ORDER BY impact DESC;  -- 10,000+ rows verified", color: "#34d399" },
+    { text: "-- WHAT I BUILD", color: "#64748b" },
+    { text: "SELECT analytics, databases, interactive_3d", color: "#a78bfa" },
+    { text: "FROM stack WHERE tools IN ('Python','MySQL',", color: "#67e8f9" },
+    { text: "  'Power BI','PySpark','Unity','Blender');", color: "#34d399" },
     { text: "", color: "#94a3b8" },
-    { text: "// Unity C# Echolocation Core", color: "#64748b" },
-    { text: "void EmitSonarPulse(Vector3 pos) {", color: "#60a5fa" },
-    { text: '  Shader.SetGlobalFloat("_EchoRadius", 24.0f);', color: "#e2e8f0" },
+    { text: "// CURRENT MISSION", color: "#64748b" },
+    { text: "void BuildMeaningfulTech() {", color: "#60a5fa" },
+    { text: '  status = "Open to Data & Dev Internships";', color: "#e2e8f0" },
     { text: "}", color: "#60a5fa" },
   ];
 

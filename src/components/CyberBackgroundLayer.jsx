@@ -2,45 +2,44 @@ import { useEffect, useRef } from "react";
 
 const CODE_COLUMNS = [
   [
-    "SELECT s.student_id, AVG(g.score)",
-    "FROM students s JOIN enrollments e",
-    "  ON s.id = e.student_id",
-    "GROUP BY s.student_id HAVING COUNT(*) > 3;",
-    "CREATE INDEX idx_perf ON records(term);",
-    "BEGIN TRANSACTION; COMMIT;",
+    "// IDENTITY :: KARNA VIGNESH",
+    "const profile = {",
+    "  degree: 'B.Tech CSE @ LPU (CGPA 6.62)',",
+    "  roots: 'Cochin, Kerala -> Punjab',",
+    "  focus: ['Data Analytics', 'SQL', '3D'],",
+    "};",
   ],
   [
-    "df = pd.read_csv('sugarcane_yield.csv')",
-    "df = df.dropna().pipe(remove_outliers)",
-    "corr = np.corrcoef(df.area, df.yield)",
-    "plt.style.use('dark_background')",
-    "spark.sql('SELECT region, SUM(tons)')",
-    "# EDA pipeline · 10,000+ rows",
+    "# DATA ANALYTICS & INSIGHTS",
+    "skills = ['Python', 'Pandas', 'NumPy', 'PySpark']",
+    "certs  = ['freeCodeCamp', 'HackerRank 5★']",
+    "eda_rows = 10000  # Sugarcane Yield EDA",
+    "bi_span  = 'FIFA 1930-2022 Power BI'",
+    "print('Turning raw data into clarity')",
   ],
   [
-    "public class SonarPulse : MonoBehaviour {",
-    "  [SerializeField] float waveRadius = 24f;",
-    "  void EmitEcho(Vector3 origin) {",
-    "    Shader.SetGlobalVector('_PulsePos', origin);",
-    "    Physics.OverlapSphere(origin, waveRadius);",
-    "  }",
+    "-- DATABASE ENGINEERING (5★ MYSQL GOLD)",
+    "SELECT impact, reliability FROM career",
+    "WHERE skills IN ('MySQL','MongoDB','SQL')",
+    "  AND schemas >= 6 -- 500+ Student Profiles",
+    "  AND badge = 'HackerRank Gold';",
+    "-- E-Box & DataCamp Verified",
+  ],
+  [
+    "// INTERACTIVE 3D & UNITY GAME DEV",
+    "class CreativeTechnologist : MonoBehaviour {",
+    "  string[] tools = { \"Unity\", \"Blender\", \"C#\" };",
+    "  string liveBuild = \"Silent World WebGL\";",
+    "  string goal = \"Open to Internships\";",
     "}",
-  ],
-  [
-    "precision highp float;",
-    "uniform vec3 uTrail[14];",
-    "float rim = smoothstep(0.12, 0.45, mask);",
-    "vec3 electricCyan = vec3(0.0, 0.9, 1.0);",
-    "gl_FragColor = vec4(finalRgb, 1.0);",
-    "// WebGL shader · 60fps",
   ],
 ];
 
-// Authentic Morse code strips ("KARNA VIGNESH" / "SILENT WORLD" / "DATA CODE 3D")
+// Authentic Morse code strips encoding Karna's real profile details
 const MORSE_ROWS = [
-  "-.- .- .-. -. .-   ...- .. --. -. . ... ....   //   -.. .- - .-   .- -. .- .-.. -.-- ... -",
-  "... .. .-.. . -. -   .-- --- .-. .-.. -..   //   ..- -. .. - -.--   .-- . -... --. .-..",
-  "--.- ..- . .-. -.--   ... --.- .-..   //   .--. -.-- - .... --- -.   ...-- -..",
+  "-.- .- .-. -. .-   ...- .. --. -. . ... ....   //   -... - . -.-. ....   -.-. ... .   .-.. .--. ..-",
+  "-.-. --- -.-. .... .. -.   - ---   .--. ..- -. .--- .- -...   //   -- -.-- ... --.- .-..   --. --- .-.. -..",
+  "-.. .- - .-   .- -. .- .-.. -.-- ... -   //   ... .. .-.. . -. -   .-- --- .-. .-.. -..   ...-- -..",
 ];
 
 export default function CyberBackgroundLayer() {
