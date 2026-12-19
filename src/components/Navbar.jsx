@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, FileText } from "lucide-react";
 import { NAV_ITEMS } from "../data/portfolioData";
+import Magnetic from "./Magnetic";
 
 export default function Navbar({ onOpenResume }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -107,14 +108,16 @@ export default function Navbar({ onOpenResume }) {
 
             {/* Desktop CTA */}
             <div className="hidden lg:flex items-center gap-3">
-              <button
-                type="button"
-                onClick={onOpenResume}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium text-cyan-200 bg-cyan-400/10 border border-cyan-400/30 hover:bg-cyan-400/20 hover:border-cyan-300/60 transition-all"
-              >
-                <FileText className="w-3.5 h-3.5" />
-                Resume
-              </button>
+              <Magnetic strength={0.28} maxOffset={8}>
+                <button
+                  type="button"
+                  onClick={onOpenResume}
+                  className="btn-fluid inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium text-cyan-200 bg-cyan-400/10 border border-cyan-400/35 hover:bg-cyan-400/20 hover:border-[#00e5ff]/75 hover:shadow-[0_0_20px_rgba(0,229,255,0.22)] transition-all"
+                >
+                  <FileText className="w-3.5 h-3.5" />
+                  Resume
+                </button>
+              </Magnetic>
             </div>
 
             {/* Mobile menu toggle */}

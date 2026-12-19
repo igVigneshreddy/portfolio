@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, FileText, Mail, ChevronDown } from "lucide-react";
 import { Github, Linkedin } from "./Icons";
 import { PROFILE } from "../data/portfolioData";
+import Magnetic from "./Magnetic";
 
 const HeroScene = lazy(() => import("./three/HeroScene"));
 
@@ -78,22 +79,26 @@ export default function HeroSection({ onOpenResume }) {
             animate="visible"
             className="flex flex-wrap items-center justify-center lg:justify-start gap-3.5 pt-2"
           >
-            <a
-              href="#projects"
-              className="group inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-semibold text-sm shadow-lg shadow-cyan-500/20 hover:shadow-cyan-400/35 hover:scale-[1.02] active:scale-[0.99] transition-all"
-            >
-              Explore My Work
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </a>
+            <Magnetic strength={0.26} maxOffset={10}>
+              <a
+                href="#projects"
+                className="btn-fluid group inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#00e5ff] to-blue-500 text-slate-950 font-semibold text-sm shadow-lg shadow-cyan-500/25 hover:shadow-[0_0_28px_rgba(0,229,255,0.45)] hover:scale-[1.03] active:scale-[0.98] transition-all"
+              >
+                Explore My Work
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              </a>
+            </Magnetic>
 
-            <button
-              type="button"
-              onClick={onOpenResume}
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white/[0.04] border border-white/12 text-slate-100 font-medium text-sm hover:bg-white/[0.08] hover:border-cyan-400/40 transition-all"
-            >
-              <FileText className="w-4 h-4 text-cyan-300" />
-              View / Download Resume
-            </button>
+            <Magnetic strength={0.26} maxOffset={10}>
+              <button
+                type="button"
+                onClick={onOpenResume}
+                className="btn-fluid inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white/[0.04] border border-white/12 text-slate-100 font-medium text-sm hover:bg-cyan-400/10 hover:border-[#00e5ff]/55 hover:shadow-[0_0_24px_rgba(0,229,255,0.2)] active:scale-[0.98] transition-all"
+              >
+                <FileText className="w-4 h-4 text-cyan-300" />
+                View / Download Resume
+              </button>
+            </Magnetic>
           </motion.div>
 
           {/* Secondary Links */}
@@ -104,34 +109,40 @@ export default function HeroSection({ onOpenResume }) {
             animate="visible"
             className="flex items-center justify-center lg:justify-start gap-3 pt-3"
           >
-            <a
-              href={PROFILE.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="GitHub Profile"
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.03] border border-white/[0.08] text-xs font-medium text-slate-300 hover:text-white hover:border-cyan-400/40 hover:bg-cyan-400/10 transition-all"
-            >
-              <Github className="w-4 h-4" />
-              GitHub
-            </a>
-            <a
-              href={PROFILE.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="LinkedIn Profile"
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.03] border border-white/[0.08] text-xs font-medium text-slate-300 hover:text-white hover:border-violet-400/40 hover:bg-violet-400/10 transition-all"
-            >
-              <Linkedin className="w-4 h-4" />
-              LinkedIn
-            </a>
-            <a
-              href={`mailto:${PROFILE.email}`}
-              aria-label="Send Email to Karna Vignesh"
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.03] border border-white/[0.08] text-xs font-medium text-slate-300 hover:text-white hover:border-blue-400/40 hover:bg-blue-400/10 transition-all"
-            >
-              <Mail className="w-4 h-4" />
-              Email
-            </a>
+            <Magnetic strength={0.3} maxOffset={8}>
+              <a
+                href={PROFILE.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub Profile"
+                className="btn-fluid inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.03] border border-white/[0.08] text-xs font-medium text-slate-300 hover:text-white hover:border-[#00e5ff]/50 hover:bg-cyan-400/10 hover:shadow-[0_0_18px_rgba(0,229,255,0.18)] transition-all"
+              >
+                <Github className="w-4 h-4" />
+                GitHub
+              </a>
+            </Magnetic>
+            <Magnetic strength={0.3} maxOffset={8}>
+              <a
+                href={PROFILE.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn Profile"
+                className="btn-fluid inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.03] border border-white/[0.08] text-xs font-medium text-slate-300 hover:text-white hover:border-violet-400/50 hover:bg-violet-400/10 hover:shadow-[0_0_18px_rgba(139,92,246,0.2)] transition-all"
+              >
+                <Linkedin className="w-4 h-4" />
+                LinkedIn
+              </a>
+            </Magnetic>
+            <Magnetic strength={0.3} maxOffset={8}>
+              <a
+                href={`mailto:${PROFILE.email}`}
+                aria-label="Send Email to Karna Vignesh"
+                className="btn-fluid inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.03] border border-white/[0.08] text-xs font-medium text-slate-300 hover:text-white hover:border-[#00e5ff]/50 hover:bg-blue-400/10 hover:shadow-[0_0_18px_rgba(0,229,255,0.18)] transition-all"
+              >
+                <Mail className="w-4 h-4" />
+                Email
+              </a>
+            </Magnetic>
           </motion.div>
         </div>
 

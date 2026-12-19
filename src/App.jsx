@@ -12,6 +12,7 @@ import CertificationsSection from "./components/CertificationsSection";
 import InterestsSection from "./components/InterestsSection";
 import ContactSection from "./components/ContactSection";
 import CustomCursor from "./components/CustomCursor";
+import CyberBackgroundLayer from "./components/CyberBackgroundLayer";
 import ResumeModal from "./components/ResumeModal";
 import { PROFILE } from "./data/portfolioData";
 
@@ -64,6 +65,9 @@ export default function App() {
         <Suspense fallback={null}>
           <BackgroundCanvas />
         </Suspense>
+
+        {/* Dynamic Scrolling Code, Morse Texture & Electric Cyan Cursor Reveal Field */}
+        <CyberBackgroundLayer />
 
         {/* Subtle ambient lighting layers */}
         <div

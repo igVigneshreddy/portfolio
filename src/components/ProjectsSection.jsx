@@ -6,6 +6,7 @@ import { PROJECTS } from "../data/portfolioData";
 import ProjectVisual from "./ProjectVisual";
 import ProjectPreviewPopup from "./ProjectPreviewPopup";
 import ProjectModal from "./ProjectModal";
+import Magnetic from "./Magnetic";
 
 const CATEGORIES = ["All", "Database & SQL", "Data Analytics", "AI & NLP", "Game Dev & 3D"];
 
@@ -67,10 +68,12 @@ export default function ProjectsSection() {
     const rect = card.getBoundingClientRect();
     const relX = (e.clientX - rect.left) / rect.width;
     const relY = (e.clientY - rect.top) / rect.height;
-    const rotX = -(relY - 0.5) * 7;
-    const rotY = (relX - 0.5) * 7;
+    const rotX = -(relY - 0.5) * 7.5;
+    const rotY = (relX - 0.5) * 7.5;
+    const magX = (relX - 0.5) * 10;
+    const magY = (relY - 0.5) * 10;
 
-    card.style.transform = `perspective(1000px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateY(-4px)`;
+    card.style.transform = `perspective(1000px) translate3d(${magX.toFixed(2)}px, ${(magY - 5).toFixed(2)}px, 0) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
     card.style.setProperty("--mx", `${(relX * 100).toFixed(1)}%`);
     card.style.setProperty("--my", `${(relY * 100).toFixed(1)}%`);
   };
@@ -81,7 +84,7 @@ export default function ProjectsSection() {
       hoverTimerRef.current = null;
     }
     e.currentTarget.style.transform =
-      "perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)";
+      "perspective(1000px) translate3d(0px, 0px, 0) rotateX(0deg) rotateY(0deg)";
     setHoveredProject(null);
   };
 
@@ -118,18 +121,19 @@ export default function ProjectsSection() {
 
           <div className="flex flex-wrap gap-2 p-1.5 rounded-2xl bg-white/[0.03] border border-white/[0.08]">
             {CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setFilter(cat)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-medium transition-all ${
-                  filter === cat
-                    ? "bg-cyan-400 text-slate-950 font-semibold shadow-sm"
-                    : "text-slate-300 hover:text-white"
-                }`}
-              >
-                {cat}
-              </button>
+              <Magnetic key={cat} strength={0.24} maxOffset={6}>
+                <button
+                  type="button"
+                  onClick={() => setFilter(cat)}
+                  className={`btn-fluid px-3.5 py-2 rounded-xl text-xs font-medium transition-all ${
+                    filter === cat
+                      ? "bg-[#00e5ff] text-slate-950 font-semibold shadow-[0_0_18px_rgba(0,229,255,0.35)]"
+                      : "text-slate-300 hover:text-white hover:bg-white/[0.05]"
+                  }`}
+                >
+                  {cat}
+                </button>
+              </Magnetic>
             ))}
           </div>
         </div>
@@ -264,28 +268,32 @@ export default function ProjectsSection() {
                         onClick={(e) => e.stopPropagation()}
                       >
                         {project.live && (
-                          <a
-                            href={project.live}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label={`${project.liveLabel || "Launch"} ${project.title}`}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-400/15 hover:bg-cyan-400 hover:text-slate-950 border border-cyan-400/40 text-xs font-semibold text-cyan-200 transition-all"
-                          >
-                            <Play className="w-3.5 h-3.5 fill-current" />
-                            {project.liveLabel || "Live Demo"}
-                          </a>
+                          <Magnetic strength={0.28} maxOffset={7}>
+                            <a
+                              href={project.live}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`${project.liveLabel || "Launch"} ${project.title}`}
+                              className="btn-fluid inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-400/15 hover:bg-[#00e5ff] hover:text-slate-950 border border-[#00e5ff]/45 hover:shadow-[0_0_20px_rgba(0,229,255,0.38)] text-xs font-semibold text-cyan-200 transition-all"
+                            >
+                              <Play className="w-3.5 h-3.5 fill-current" />
+                              {project.liveLabel || "Live Demo"}
+                            </a>
+                          </Magnetic>
                         )}
                         {project.github && (
-                          <a
-                            href={project.github}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label={`View ${project.title} on GitHub`}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 text-xs font-medium text-slate-200 hover:text-white transition-colors"
-                          >
-                            <Github className="w-3.5 h-3.5" />
-                            GitHub
-                          </a>
+                          <Magnetic strength={0.28} maxOffset={7}>
+                            <a
+                              href={project.github}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`View ${project.title} on GitHub`}
+                              className="btn-fluid inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 hover:border-[#00e5ff]/45 text-xs font-medium text-slate-200 hover:text-white transition-all"
+                            >
+                              <Github className="w-3.5 h-3.5" />
+                              GitHub
+                            </a>
+                          </Magnetic>
                         )}
                       </div>
                     </div>

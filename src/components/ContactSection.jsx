@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { Mail, Phone, MapPin, Download, Copy, Check, ArrowUpRight, Send } from "lucide-react";
 import { Github, Linkedin } from "./Icons";
 import { PROFILE } from "../data/portfolioData";
+import Magnetic from "./Magnetic";
 
 export default function ContactSection() {
   const [copied, setCopied] = useState(false);
@@ -108,38 +109,44 @@ export default function ContactSection() {
 
             {/* Action Buttons */}
             <div className="flex flex-wrap gap-3 pt-2">
-              <a
-                href={PROFILE.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/[0.05] border border-white/10 text-sm font-medium text-white hover:border-cyan-400/45 hover:bg-cyan-400/10 transition-all"
-              >
-                <Linkedin className="w-4 h-4 text-cyan-300" />
-                LinkedIn
-                <ArrowUpRight className="w-3.5 h-3.5 opacity-70" />
-              </a>
+              <Magnetic strength={0.26} maxOffset={9}>
+                <a
+                  href={PROFILE.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-fluid inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/[0.05] border border-white/10 text-sm font-medium text-white hover:border-[#00e5ff]/55 hover:bg-cyan-400/10 hover:shadow-[0_0_20px_rgba(0,229,255,0.2)] transition-all"
+                >
+                  <Linkedin className="w-4 h-4 text-cyan-300" />
+                  LinkedIn
+                  <ArrowUpRight className="w-3.5 h-3.5 opacity-70" />
+                </a>
+              </Magnetic>
 
-              <a
-                href={PROFILE.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/[0.05] border border-white/10 text-sm font-medium text-white hover:border-violet-400/45 hover:bg-violet-400/10 transition-all"
-              >
-                <Github className="w-4 h-4 text-violet-300" />
-                GitHub
-                <ArrowUpRight className="w-3.5 h-3.5 opacity-70" />
-              </a>
+              <Magnetic strength={0.26} maxOffset={9}>
+                <a
+                  href={PROFILE.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-fluid inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/[0.05] border border-white/10 text-sm font-medium text-white hover:border-violet-400/55 hover:bg-violet-400/10 hover:shadow-[0_0_20px_rgba(139,92,246,0.22)] transition-all"
+                >
+                  <Github className="w-4 h-4 text-violet-300" />
+                  GitHub
+                  <ArrowUpRight className="w-3.5 h-3.5 opacity-70" />
+                </a>
+              </Magnetic>
 
-              <a
-                href={PROFILE.resumeUrl}
-                download="Karna_Vignesh_Resume.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-semibold text-sm hover:shadow-lg hover:shadow-cyan-500/25 transition-all"
-              >
-                <Download className="w-4 h-4" />
-                Download Resume
-              </a>
+              <Magnetic strength={0.26} maxOffset={9}>
+                <a
+                  href={PROFILE.resumeUrl}
+                  download="Karna_Vignesh_Resume.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-fluid inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#00e5ff] to-blue-500 text-slate-950 font-semibold text-sm hover:shadow-[0_0_26px_rgba(0,229,255,0.42)] hover:scale-[1.02] active:scale-[0.98] transition-all"
+                >
+                  <Download className="w-4 h-4" />
+                  Download Resume
+                </a>
+              </Magnetic>
             </div>
           </div>
 
@@ -190,13 +197,15 @@ export default function ContactSection() {
                 />
               </div>
 
-              <button
-                type="submit"
-                className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-white/[0.08] hover:bg-cyan-400 hover:text-slate-950 border border-white/12 hover:border-cyan-400 text-sm font-semibold text-white transition-all"
-              >
-                <Send className="w-4 h-4" />
-                Open in Email Client
-              </button>
+              <Magnetic strength={0.14} maxOffset={6} className="w-full">
+                <button
+                  type="submit"
+                  className="btn-fluid w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-white/[0.08] hover:bg-[#00e5ff] hover:text-slate-950 border border-white/12 hover:border-[#00e5ff] hover:shadow-[0_0_24px_rgba(0,229,255,0.35)] text-sm font-semibold text-white transition-all"
+                >
+                  <Send className="w-4 h-4" />
+                  Open in Email Client
+                </button>
+              </Magnetic>
             </form>
           </div>
         </div>

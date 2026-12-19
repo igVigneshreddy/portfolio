@@ -117,6 +117,85 @@
   background-size: 48px 48px;
 }
 
+/* Dynamic Cyberpunk Source Code & Morse Code Background Motion */
+@keyframes codeScrollUp {
+  0% {
+    transform: translateY(0%);
+  }
+  100% {
+    transform: translateY(-33.333%);
+  }
+}
+
+@keyframes codeScrollDown {
+  0% {
+    transform: translateY(-33.333%);
+  }
+  100% {
+    transform: translateY(0%);
+  }
+}
+
+@keyframes morseMarquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.cyber-code-scroll-up {
+  animation: codeScrollUp 38s linear infinite;
+  will-change: transform;
+}
+
+.cyber-code-scroll-down {
+  animation: codeScrollDown 44s linear infinite;
+  will-change: transform;
+}
+
+.cyber-morse-marquee {
+  display: inline-block;
+  animation: morseMarquee 42s linear infinite;
+  will-change: transform;
+}
+
+.cyber-morse-marquee-reverse {
+  display: inline-block;
+  animation: morseMarquee 50s linear infinite reverse;
+  will-change: transform;
+}
+
+/* Fluid button sheen micro-interaction */
+.btn-fluid {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s ease,
+    border-color 0.25s ease,
+    background-color 0.25s ease;
+}
+
+.btn-fluid::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(0, 229, 255, 0.22) 50%,
+    transparent 80%
+  );
+  transform: translateX(-130%);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.btn-fluid:hover::after {
+  transform: translateX(130%);
+}
+
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { BarChart3, Database, Code2, Box } from "lucide-react";
 import { SKILL_CATEGORIES } from "../data/portfolioData";
+import Magnetic from "./Magnetic";
 
 const ICONS = {
   analytics: BarChart3,
@@ -72,30 +73,33 @@ export default function SkillsSection() {
           </div>
 
           <div className="flex flex-wrap gap-2 p-1.5 rounded-2xl bg-white/[0.03] border border-white/[0.08]">
-            <button
-              type="button"
-              onClick={() => setActiveCategory("all")}
-              className={`px-3.5 py-2 rounded-xl text-xs font-medium transition-all ${
-                activeCategory === "all"
-                  ? "bg-cyan-400 text-slate-950 font-semibold shadow-sm"
-                  : "text-slate-300 hover:text-white"
-              }`}
-            >
-              All Domains
-            </button>
-            {SKILL_CATEGORIES.map((cat) => (
+            <Magnetic strength={0.24} maxOffset={6}>
               <button
-                key={cat.id}
                 type="button"
-                onClick={() => setActiveCategory(cat.id)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-medium transition-all ${
-                  activeCategory === cat.id
-                    ? "bg-cyan-400 text-slate-950 font-semibold shadow-sm"
-                    : "text-slate-300 hover:text-white"
+                onClick={() => setActiveCategory("all")}
+                className={`btn-fluid px-3.5 py-2 rounded-xl text-xs font-medium transition-all ${
+                  activeCategory === "all"
+                    ? "bg-[#00e5ff] text-slate-950 font-semibold shadow-[0_0_18px_rgba(0,229,255,0.35)]"
+                    : "text-slate-300 hover:text-white hover:bg-white/[0.05]"
                 }`}
               >
-                {cat.title.split(" ")[0]}
+                All Domains
               </button>
+            </Magnetic>
+            {SKILL_CATEGORIES.map((cat) => (
+              <Magnetic key={cat.id} strength={0.24} maxOffset={6}>
+                <button
+                  type="button"
+                  onClick={() => setActiveCategory(cat.id)}
+                  className={`btn-fluid px-3.5 py-2 rounded-xl text-xs font-medium transition-all ${
+                    activeCategory === cat.id
+                      ? "bg-[#00e5ff] text-slate-950 font-semibold shadow-[0_0_18px_rgba(0,229,255,0.35)]"
+                      : "text-slate-300 hover:text-white hover:bg-white/[0.05]"
+                  }`}
+                >
+                  {cat.title.split(" ")[0]}
+                </button>
+              </Magnetic>
             ))}
           </div>
         </div>

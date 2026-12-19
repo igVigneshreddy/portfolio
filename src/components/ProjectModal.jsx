@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X, ExternalLink, CheckCircle2, Calendar, Layers, Play } from "lucide-react";
 import { Github } from "./Icons";
 import ProjectVisual from "./ProjectVisual";
+import Magnetic from "./Magnetic";
 
 export default function ProjectModal({ project, onClose }) {
   useEffect(() => {
@@ -144,30 +145,34 @@ export default function ProjectModal({ project, onClose }) {
 
                 <div className="flex flex-wrap items-center gap-3">
                   {project.github && (
-                    <a
-                      href={project.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/12 text-sm font-medium text-white transition-colors"
-                    >
-                      <Github className="w-4 h-4" />
-                      GitHub Repository
-                    </a>
+                    <Magnetic strength={0.25} maxOffset={8}>
+                      <a
+                        href={project.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-fluid inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/12 hover:border-[#00e5ff]/45 text-sm font-medium text-white transition-all"
+                      >
+                        <Github className="w-4 h-4" />
+                        GitHub Repository
+                      </a>
+                    </Magnetic>
                   )}
                   {project.live && (
-                    <a
-                      href={project.live}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-semibold text-sm transition-colors"
-                    >
-                      {project.liveLabel?.toLowerCase().includes("play") ? (
-                        <Play className="w-4 h-4 fill-current" />
-                      ) : (
-                        <ExternalLink className="w-4 h-4" />
-                      )}
-                      {project.liveLabel || "Live Demo"}
-                    </a>
+                    <Magnetic strength={0.25} maxOffset={8}>
+                      <a
+                        href={project.live}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-fluid inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#00e5ff] hover:bg-cyan-300 text-slate-950 font-semibold text-sm hover:shadow-[0_0_24px_rgba(0,229,255,0.4)] transition-all"
+                      >
+                        {project.liveLabel?.toLowerCase().includes("play") ? (
+                          <Play className="w-4 h-4 fill-current" />
+                        ) : (
+                          <ExternalLink className="w-4 h-4" />
+                        )}
+                        {project.liveLabel || "Live Demo"}
+                      </a>
+                    </Magnetic>
                   )}
                   {!project.github && !project.live && (
                     <span className="font-mono text-xs text-violet-300 px-3 py-1.5 rounded-lg bg-violet-400/10 border border-violet-400/25">
