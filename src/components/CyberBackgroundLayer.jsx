@@ -252,7 +252,7 @@ export default function CyberBackgroundLayer() {
   return (
     <div className="fixed inset-0 pointer-events-none z-[1] overflow-hidden select-none" aria-hidden="true">
       {/* Scrolling Source Code Columns (behind liquid glass panels) */}
-      <div className="absolute inset-0 grid grid-cols-2 lg:grid-cols-4 gap-8 px-6 opacity-[0.055] [mask-image:radial-gradient(ellipse_80%_70%_at_50%_45%,black_25%,transparent_95%)]">
+      <div className="absolute inset-0 grid grid-cols-2 lg:grid-cols-4 gap-8 px-6 opacity-[0.11] [mask-image:radial-gradient(ellipse_85%_75%_at_50%_45%,black_30%,transparent_96%)]">
         {CODE_COLUMNS.map((lines, colIdx) => (
           <div
             key={colIdx}
@@ -261,15 +261,15 @@ export default function CyberBackgroundLayer() {
             <div
               className={
                 colIdx % 2 === 0
-                  ? "cyber-code-scroll-up space-y-6 font-mono text-[11px] leading-6 text-cyan-300 whitespace-pre"
-                  : "cyber-code-scroll-down space-y-6 font-mono text-[11px] leading-6 text-violet-300 whitespace-pre"
+                  ? "cyber-code-scroll-up space-y-6 font-mono text-[13px] leading-7 text-cyan-200 whitespace-pre"
+                  : "cyber-code-scroll-down space-y-6 font-mono text-[13px] leading-7 text-violet-200 whitespace-pre"
               }
             >
               {[0, 1, 2].map((repeat) => (
-                <div key={repeat} className="space-y-1.5 pb-10">
+                <div key={repeat} className="space-y-2 pb-12">
                   {lines.map((line, lineIdx) => (
                     <div key={`${repeat}-${lineIdx}`} className="truncate">
-                      <span className="text-slate-500 mr-2">
+                      <span className="text-slate-400 mr-2">
                         {String((repeat * lines.length + lineIdx + 1) % 99).padStart(2, "0")}
                       </span>
                       {line}
@@ -283,18 +283,18 @@ export default function CyberBackgroundLayer() {
       </div>
 
       {/* Subtle Cryptographic Morse Code Texture Strips */}
-      <div className="absolute inset-x-0 top-[14%] opacity-[0.065] overflow-hidden">
-        <div className="cyber-morse-marquee font-mono text-[10px] tracking-[0.42em] text-cyan-300 whitespace-nowrap">
+      <div className="absolute inset-x-0 top-[14%] opacity-[0.12] overflow-hidden">
+        <div className="cyber-morse-marquee font-mono text-[12px] tracking-[0.38em] text-cyan-200 whitespace-nowrap">
           {MORSE_ROWS[0]} &nbsp;&nbsp; • &nbsp;&nbsp; {MORSE_ROWS[0]}
         </div>
       </div>
-      <div className="absolute inset-x-0 top-[54%] opacity-[0.05] overflow-hidden hidden sm:block">
-        <div className="cyber-morse-marquee-reverse font-mono text-[10px] tracking-[0.42em] text-violet-300 whitespace-nowrap">
+      <div className="absolute inset-x-0 top-[54%] opacity-[0.1] overflow-hidden hidden sm:block">
+        <div className="cyber-morse-marquee-reverse font-mono text-[12px] tracking-[0.38em] text-violet-200 whitespace-nowrap">
           {MORSE_ROWS[1]} &nbsp;&nbsp; • &nbsp;&nbsp; {MORSE_ROWS[1]}
         </div>
       </div>
-      <div className="absolute inset-x-0 bottom-[12%] opacity-[0.055] overflow-hidden">
-        <div className="cyber-morse-marquee font-mono text-[10px] tracking-[0.42em] text-cyan-200 whitespace-nowrap">
+      <div className="absolute inset-x-0 bottom-[12%] opacity-[0.11] overflow-hidden">
+        <div className="cyber-morse-marquee font-mono text-[12px] tracking-[0.38em] text-cyan-100 whitespace-nowrap">
           {MORSE_ROWS[2]} &nbsp;&nbsp; • &nbsp;&nbsp; {MORSE_ROWS[2]}
         </div>
       </div>

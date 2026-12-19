@@ -76,8 +76,8 @@ const FRAGMENT_SHADER = `
           0.02 * cos(angle * 7.0 - uTime * 2.3) +
           0.024 * (noise(vUv * 6.0 + uTime * 0.75) - 0.5);
 
-        float radius = (0.27 + wobble) * pt.z;
-        float blob = smoothstep(radius + 0.075, radius - 0.055, dist);
+        float radius = (0.34 + wobble) * pt.z;
+        float blob = smoothstep(radius + 0.07, radius - 0.05, dist);
         mask = max(mask, blob * pt.z);
 
         // Concentric water ripple refraction ring
@@ -107,8 +107,8 @@ const FRAGMENT_SHADER = `
     vec3 electricCyan = vec3(0.0, 0.9, 1.0);
     vec3 neonViolet = vec3(0.58, 0.36, 0.98);
 
-    // Combine decrypted Morse + Python/SQL backdrop with ghosted holographic silhouette
-    vec3 altColor = revealLayer + mix(electricCyan, neonViolet, 0.35) * edge * 0.42 + scanline;
+    // Combine decrypted Morse + personal info backdrop with subtle holographic silhouette
+    vec3 altColor = revealLayer + mix(electricCyan, neonViolet, 0.35) * edge * 0.22 + scanline * 0.5;
 
     // Liquid refractive sheen along the water boundary
     float rim = smoothstep(0.12, 0.45, mask) * (1.0 - smoothstep(0.45, 0.88, mask));
@@ -195,92 +195,75 @@ function createCyberRevealTexture() {
   ctx.stroke();
 
   // Top telemetry header
-  ctx.font = "600 20px 'JetBrains Mono', monospace";
+  ctx.font = "700 24px 'JetBrains Mono', monospace";
   ctx.fillStyle = "#22d3ee";
-  ctx.fillText("[ DECRYPTED LAYER // IDENTITY HASH ]", 68, 92);
+  ctx.fillText("KARNA VIGNESH // MORSE", 64, 96);
 
-  // Morse Code Section: KARNA VIGNESH
-  ctx.font = "700 22px 'JetBrains Mono', monospace";
-  ctx.fillStyle = "#a78bfa";
-  ctx.fillText("MORSE // KARNA VIGNESH", 68, 152);
-
-  // Visual glowing Morse dots & dashes for KARNA (-.- .- .-. -. .-)
+  // Visual glowing Morse dots & dashes for KARNA VIGNESH
   const morseLines = [
     "-.- .- .-. -. .-",
     "...- .. --. -. . ... ....",
   ];
   morseLines.forEach((pattern, row) => {
-    let cx = 68;
-    const cy = 196 + row * 46;
+    let cx = 64;
+    const cy = 144 + row * 48;
     for (const ch of pattern) {
       if (ch === ".") {
         ctx.fillStyle = "#00e5ff";
         ctx.beginPath();
-        ctx.arc(cx + 8, cy, 7.5, 0, Math.PI * 2);
+        ctx.arc(cx + 8, cy, 8, 0, Math.PI * 2);
         ctx.fill();
         cx += 26;
       } else if (ch === "-") {
         ctx.fillStyle = "#38bdf8";
         ctx.beginPath();
-        ctx.roundRect(cx, cy - 6.5, 34, 13, 6.5);
+        ctx.roundRect(cx, cy - 7, 36, 14, 7);
         ctx.fill();
-        cx += 46;
+        cx += 48;
       } else {
         cx += 20;
       }
     }
   });
 
-  // Morse plaintext label
-  ctx.font = "500 18px 'JetBrains Mono', monospace";
-  ctx.fillStyle = "rgba(148, 163, 184, 0.85)";
-  ctx.fillText("-.- .- .-. -. .-   /   ...- .. --. -. . ... ....", 68, 286);
-
   // Divider circuit line
-  ctx.strokeStyle = "rgba(0, 229, 255, 0.35)";
-  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = "rgba(0, 229, 255, 0.4)";
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(68, 320);
-  ctx.lineTo(w - 68, 320);
+  ctx.moveTo(64, 232);
+  ctx.lineTo(w - 64, 232);
   ctx.stroke();
 
-  // Personal "Behind the Scenes" Reveal Layer (No CV Repetition)
-  const codeLines = [
-    { text: ">>> identity = 'Karna Vignesh'", color: "#22d3ee" },
-    { text: ">>> fav_game = 'Minecraft'", color: "#34d399" },
-    { text: ">>> hobby    = 'Exploring new tools & tech'", color: "#e2e8f0" },
-    { text: "", color: "#94a3b8" },
-    { text: "# PERSONAL MOTTO", color: "#a78bfa" },
-    { text: '  "Build worlds people feel,', color: "#fbbf24" },
-    { text: '   backed by data that makes sense."', color: "#fbbf24" },
-    { text: "", color: "#94a3b8" },
-    { text: "# DREAM PROJECT", color: "#a78bfa" },
-    { text: "  target  = 'Compact AAA-Quality Game'", color: "#34d399" },
-    { text: "  not_gta = True  # Depth > map size", color: "#67e8f9" },
-    { text: "", color: "#94a3b8" },
-    { text: "# LEARNING RIGHT NOW", color: "#a78bfa" },
-    { text: "  n8n  -> Workflow Automation", color: "#60a5fa" },
-    { text: "  ADK  -> Agentic Workflow Automation", color: "#22d3ee" },
-    { text: "", color: "#94a3b8" },
-    { text: "# WHY I BUILD", color: "#a78bfa" },
-    { text: '  "Not a pro yet — building with AI,', color: "#e2e8f0" },
-    { text: '   and learning new skills every day."', color: "#34d399" },
+  // Large, crisp, super-readable Personal Info Reveal Layer
+  const blocks = [
+    { label: "MOTTO", text: "Build worlds people feel,", sub: "backed by data that makes sense.", color: "#fde68a" },
+    { label: "DREAM PROJECT", text: "A compact AAA-quality game", sub: "Tight atmosphere > giant empty map", color: "#6ee7b7" },
+    { label: "FAV GAME & HOBBY", text: "Minecraft · Exploring new tech", sub: "Always testing fresh tools & ideas", color: "#67e8f9" },
+    { label: "LEARNING NOW", text: "n8n & ADK Automation", sub: "Building smart agentic workflows", color: "#c4b5fd" },
+    { label: "WHY I BUILD", text: "Building & learning with AI", sub: "Not a pro yet — leveling up daily", color: "#ffffff" },
   ];
 
-  ctx.font = "500 20px 'JetBrains Mono', monospace";
-  let ty = 370;
-  for (const line of codeLines) {
-    if (line.text) {
-      ctx.fillStyle = line.color;
-      ctx.fillText(line.text, 68, ty);
-    }
-    ty += 31;
+  let by = 290;
+  for (const b of blocks) {
+    ctx.font = "700 20px 'JetBrains Mono', monospace";
+    ctx.fillStyle = "#22d3ee";
+    ctx.fillText(`// ${b.label}`, 64, by);
+
+    ctx.font = "700 32px 'Space Grotesk', 'Inter', sans-serif";
+    ctx.fillStyle = b.color;
+    ctx.fillText(b.text, 64, by + 40);
+
+    ctx.font = "500 24px 'Inter', sans-serif";
+    ctx.fillStyle = "#cbd5e1";
+    ctx.fillText(b.sub, 64, by + 76);
+
+    by += 142;
   }
 
-  // Bottom Morse footer strip (DATA · CODE · 3D)
-  ctx.font = "600 17px 'JetBrains Mono', monospace";
-  ctx.fillStyle = "rgba(0, 229, 255, 0.75)";
-  ctx.fillText("-.. .- - .-  //  -.-. --- -.. .  //  ...-- -..", 68, h - 78);
+  // Bottom Morse footer strip
+  ctx.font = "600 18px 'JetBrains Mono', monospace";
+  ctx.fillStyle = "rgba(0, 229, 255, 0.8)";
+  ctx.fillText("-.- .- .-. -. .-   ...- .. --. -. . ... ....", 64, h - 68);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.minFilter = THREE.LinearFilter;

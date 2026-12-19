@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ExternalLink, CheckCircle2, Calendar, Layers, Play } from "lucide-react";
+import { X, ExternalLink, CheckCircle2, Calendar, Layers, Play, Download } from "lucide-react";
 import { Github } from "./Icons";
 import ProjectVisual from "./ProjectVisual";
 import Magnetic from "./Magnetic";
@@ -164,6 +164,19 @@ export default function ProjectModal({ project, onClose }) {
                       >
                         <Github className="w-4 h-4" />
                         GitHub Repository
+                      </a>
+                    </Magnetic>
+                  )}
+                  {project.downloadUrl && (
+                    <Magnetic strength={0.25} maxOffset={8}>
+                      <a
+                        href={project.downloadUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-fluid inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-violet-500/20 hover:bg-violet-400 text-violet-100 hover:text-slate-950 border border-violet-400/45 font-semibold text-sm hover:shadow-[0_0_24px_rgba(139,92,246,0.4)] transition-all"
+                      >
+                        <Download className="w-4 h-4" />
+                        Download Game (itch.io)
                       </a>
                     </Magnetic>
                   )}

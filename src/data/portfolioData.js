@@ -249,6 +249,8 @@ export const PROJECTS = [
     github: "https://github.com/igVigneshreddy/Silent-World-Web",
     live: "https://play.unity.com/en/games/b668dce4-d912-4a33-9831-1241648dd8e8/silent-world-web",
     liveLabel: "Play on Unity Play",
+    downloadUrl: "https://vignesh-reddy.itch.io/silent-world",
+    downloadLabel: "itch.io Download",
   },
   {
     id: "fifa-world-cup-dashboard",

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowUpRight, Play, Sparkles } from "lucide-react";
+import { ArrowUpRight, Download, Play, Sparkles } from "lucide-react";
 import { Github } from "./Icons";
 import { PROJECTS } from "../data/portfolioData";
 import ProjectVisual from "./ProjectVisual";
@@ -296,6 +296,20 @@ export default function ProjectsSection() {
                             >
                               <Play className="w-3.5 h-3.5 fill-current" />
                               {project.liveLabel || "Live Demo"}
+                            </a>
+                          </Magnetic>
+                        )}
+                        {project.downloadUrl && (
+                          <Magnetic strength={0.28} maxOffset={7}>
+                            <a
+                              href={project.downloadUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`Download ${project.title} on itch.io`}
+                              className="btn-fluid inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-violet-500/15 hover:bg-violet-400 hover:text-slate-950 border border-violet-400/45 hover:shadow-[0_0_20px_rgba(139,92,246,0.38)] text-xs font-semibold text-violet-200 transition-all"
+                            >
+                              <Download className="w-3.5 h-3.5" />
+                              {project.downloadLabel || "Download"}
                             </a>
                           </Magnetic>
                         )}
