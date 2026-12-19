@@ -244,25 +244,24 @@ function createCyberRevealTexture() {
   ctx.lineTo(w - 68, 320);
   ctx.stroke();
 
-  // Meaningful Personal Profile Terminal Block
+  // Personal "Behind the Scenes" Reveal Layer (No CV Repetition)
   const codeLines = [
-    { text: ">>> profile = Developer('Karna Vignesh')", color: "#22d3ee" },
-    { text: ">>> profile.education = 'B.Tech CSE · LPU (6.62)'", color: "#e2e8f0" },
-    { text: ">>> profile.from_city = 'Cochin, Kerala'", color: "#34d399" },
+    { text: ">>> identity = 'Karna Vignesh'", color: "#22d3ee" },
+    { text: ">>> mode     = 'Night Owl · Builder'", color: "#e2e8f0" },
     { text: "", color: "#94a3b8" },
-    { text: "# VERIFIED MILESTONES", color: "#a78bfa" },
-    { text: "  - 5★ Gold Badge in MySQL (HackerRank)", color: "#fbbf24" },
-    { text: "  - Data Analysis with Python (freeCodeCamp)", color: "#67e8f9" },
-    { text: "  - Complete MySQL Developer (E-Box)", color: "#e2e8f0" },
+    { text: "# PERSONAL MOTTO", color: "#a78bfa" },
+    { text: '  "Build worlds people feel,', color: "#fbbf24" },
+    { text: '   backed by data that makes sense."', color: "#fbbf24" },
     { text: "", color: "#94a3b8" },
-    { text: "-- WHAT I BUILD", color: "#64748b" },
-    { text: "SELECT analytics, databases, interactive_3d", color: "#a78bfa" },
-    { text: "FROM stack WHERE tools IN ('Python','MySQL',", color: "#67e8f9" },
-    { text: "  'Power BI','PySpark','Unity','Blender');", color: "#34d399" },
+    { text: "# DREAM PROJECT", color: "#a78bfa" },
+    { text: "  target  = 'Compact AAA-Quality Game'", color: "#34d399" },
+    { text: "  scope   = 'Tight, atmospheric, high-craft'", color: "#67e8f9" },
+    { text: "  not_gta = True  # Depth > map size", color: "#e2e8f0" },
     { text: "", color: "#94a3b8" },
-    { text: "// CURRENT MISSION", color: "#64748b" },
-    { text: "void BuildMeaningfulTech() {", color: "#60a5fa" },
-    { text: '  status = "Open to Data & Dev Internships";', color: "#e2e8f0" },
+    { text: "// BEHIND THE PIXELS", color: "#64748b" },
+    { text: "while (curiosity > 0) {", color: "#60a5fa" },
+    { text: "  explore(raw_data, 3d_atmosphere);", color: "#e2e8f0" },
+    { text: "  ship_something_memorable();", color: "#34d399" },
     { text: "}", color: "#60a5fa" },
   ];
 
