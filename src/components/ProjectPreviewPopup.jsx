@@ -115,10 +115,10 @@ export default function ProjectPreviewPopup({ project, pointerRef }) {
                   transition={{ duration: 0.28 }}
                   style={{ x: smoothParallaxX, y: smoothParallaxY }}
                 >
-                  {project.gameplayGif ? (
+                  {project.previewGif ? (
                     <img
-                      src={project.gameplayGif}
-                      alt={`${project.title} gameplay preview`}
+                      src={project.previewGif}
+                      alt={`${project.title} live preview`}
                       className="w-full h-40 object-cover block"
                     />
                   ) : (

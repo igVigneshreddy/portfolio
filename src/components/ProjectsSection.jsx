@@ -9,7 +9,7 @@ import ProjectModal from "./ProjectModal";
 import Magnetic from "./Magnetic";
 import TechIcon from "./TechIcon";
 
-const CATEGORIES = ["All", "Database & SQL", "Data Analytics", "AI & NLP", "Game Dev & 3D"];
+const CATEGORIES = ["All", "Database & SQL", "Data Analytics", "Game Dev & 3D"];
 
 export default function ProjectsSection() {
   const [filter, setFilter] = useState("All");
@@ -190,19 +190,19 @@ export default function ProjectsSection() {
                   <div className="group-hover:scale-[1.03] transition-transform duration-500">
                     <ProjectVisual type={project.visualType} />
                   </div>
-                  {/* Hover-only looping gameplay GIF overlay (keeps card size identical to all other cards) */}
-                  {project.gameplayGif && (
+                  {/* Hover-only looping animated preview overlay (keeps all card sizes identical) */}
+                  {project.previewGif && (
                     <div className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-slate-950 z-[5]">
                       <img
-                        src={project.gameplayGif}
-                        alt={`${project.title} looping gameplay preview`}
+                        src={project.previewGif}
+                        alt={`${project.title} live hover preview`}
                         loading="lazy"
                         className="w-full h-full object-cover block"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-slate-950/25" />
-                      <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/80 border border-cyan-400/35 backdrop-blur-md font-mono text-[9px] uppercase tracking-wider text-cyan-200">
+                      <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/85 border border-cyan-400/35 backdrop-blur-md font-mono text-[9px] uppercase tracking-wider text-cyan-200">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#00e5ff] animate-pulse" />
-                        Live Gameplay
+                        {project.previewBadge || "Live Preview"}
                       </span>
                     </div>
                   )}

@@ -45,9 +45,9 @@ export const ABOUT_STATS = [
     detail: "freeCodeCamp, HackerRank, E-Box & DataCamp",
   },
   {
-    value: "6",
+    value: "5",
     label: "Featured Projects",
-    detail: "Analytics, SQL, AI & 3D Game Dev",
+    detail: "Analytics, SQL & 3D Game Dev",
   },
 ];
 
@@ -127,6 +127,8 @@ export const PROJECTS = [
     date: "July 2025",
     visualType: "er-schema",
     visualLabel: "Relational Schema Architecture",
+    previewGif: assetUrl("sql-sms-preview.gif"),
+    previewBadge: "Live SQL Queries",
     metrics: ["6 Interconnected Tables", "500+ Profiles", "Cascading Integrity"],
     shortOverview:
       "A normalized 6-table relational database architecture managing 500+ student profiles with cascading referential integrity, custom indexing, and automated transactions.",
@@ -158,6 +160,8 @@ export const PROJECTS = [
     date: "April 2025",
     visualType: "sugarcane-chart",
     visualLabel: "EDA & Yield Trend Visualization",
+    previewGif: assetUrl("sugarcane-eda-preview.gif"),
+    previewBadge: "Live EDA Charts",
     metrics: ["10,000+ Records", "15% Outliers Cleaned", "8+ Matplotlib Charts"],
     shortOverview:
       "End-to-end Python EDA on 10,000+ agricultural production records, cleaning 15% missing/outlier values and engineering 8+ visual trend charts.",
@@ -188,6 +192,8 @@ export const PROJECTS = [
     date: "May 2026",
     visualType: "horror-corridor",
     visualLabel: "Unity 3D & Blender Environment",
+    previewGif: assetUrl("horror-hallway-preview.gif"),
+    previewBadge: "Live 3D Scene",
     metrics: ["10+ Mechanics", "50+ Low-Poly Assets", "Occlusion Culling"],
     shortOverview:
       "First-person survival horror game in Unity implementing 10+ interactive C# mechanics, 50+ low-poly 3D assets, baked static lighting, and occlusion culling.",
@@ -211,36 +217,6 @@ export const PROJECTS = [
     live: null,
   },
   {
-    id: "ai-esports-chatbot",
-    title: "AI E-Sports Chatbot",
-    category: "AI & NLP",
-    status: "Completed",
-    date: "April 2025",
-    visualType: "esports-chat",
-    visualLabel: "Tactical Coaching Interface",
-    metrics: ["Zephyr-7b-beta", "Real-Time NLP", "Flask Proxy API"],
-    shortOverview:
-      "An AI-powered gaming assistant delivering strategy suggestions, character recommendations, and optimal weapon guidance tailored to player queries.",
-    problemStatement:
-      "Competitive players often sift through fragmented guides for character picks, weapon loadouts, and situational tactics instead of getting fast, context-aware recommendations.",
-    fullDescription:
-      "Developed an AI esports coaching chatbot backed by Python, NLP query interpretation, and a Flask inference pipeline connected to the Hugging Face Zephyr-7b-beta model. Delivers real-time strategy suggestions, character recommendations, and weapon choices through an interactive gaming-inspired interface.",
-    technologies: ["Python", "NLP", "Flask", "Scikit-Learn", "Hugging Face API"],
-    highlights: [
-      "Real-time game strategy, character, and weapon loadout recommendations",
-      "NLP-driven query interpretation with Flask & Hugging Face integration",
-      "Interactive, responsive chat interface tailored for esports scenarios",
-    ],
-    features: [
-      "Context-aware tactical coaching across competitive game scenarios",
-      "Character synergy and optimal weapon selection guidance",
-      "Python Flask backend proxying Hugging Face Zephyr-7b-beta completions",
-      "Responsive dark-themed chat UI with live typing feedback",
-    ],
-    github: "https://github.com/igVigneshreddy/AI-Esports-Project",
-    live: null,
-  },
-  {
     id: "silent-world-web",
     title: "Silent World Web",
     category: "Game Dev & 3D",
@@ -248,7 +224,8 @@ export const PROJECTS = [
     date: "Unity Play Release",
     visualType: "sonar-world",
     visualLabel: "Sonar Echolocation WebGL Build",
-    gameplayGif: assetUrl("silent-world-gameplay.gif"),
+    previewGif: assetUrl("silent-world-gameplay.gif"),
+    previewBadge: "Live Gameplay",
     metrics: ["Sonar Navigation", "WebGL Build", "Playable Live"],
     shortOverview:
       "A 3D survival game concept built in Unity around echolocation and sonar-based navigation.",
@@ -280,6 +257,8 @@ export const PROJECTS = [
     date: "July 2025",
     visualType: "fifa-dashboard",
     visualLabel: "Power BI Star Schema & Metrics",
+    previewGif: assetUrl("fifa-dashboard-preview.gif"),
+    previewBadge: "Live Power BI",
     metrics: ["1930–2022 History", "DAX Star Schema", "Power BI"],
     shortOverview:
       "Historical FIFA World Cup (1930–2022) analytics dashboard built in Power BI with DAX measures and star-schema modeling.",

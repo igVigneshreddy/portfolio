@@ -48,10 +48,10 @@ export default function ProjectModal({ project, onClose }) {
           >
             {/* Visual Header */}
             <div className="relative border-b border-white/10">
-              {project.gameplayGif ? (
+              {project.previewGif ? (
                 <img
-                  src={project.gameplayGif}
-                  alt={`${project.title} gameplay loop`}
+                  src={project.previewGif}
+                  alt={`${project.title} live preview`}
                   className="w-full h-56 sm:h-64 object-cover block"
                 />
               ) : (
