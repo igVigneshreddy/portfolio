@@ -4,6 +4,7 @@ import { motion, AnimatePresence, useMotionValue, useSpring } from "framer-motio
 import { ArrowUpRight, CheckCircle2, Play, Sparkles } from "lucide-react";
 import { Github } from "./Icons";
 import ProjectVisual from "./ProjectVisual";
+import TechIcon from "./TechIcon";
 
 const POPUP_WIDTH = 348;
 const POPUP_ESTIMATED_HEIGHT = 385;
@@ -160,9 +161,10 @@ export default function ProjectPreviewPopup({ project, pointerRef }) {
                   {project.technologies.slice(0, 4).map((tech) => (
                     <span
                       key={tech}
-                      className="px-2 py-0.5 rounded-md bg-cyan-400/10 border border-cyan-400/20 font-mono text-[10px] text-cyan-200"
+                      className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-cyan-400/10 border border-cyan-400/20 font-mono text-[10px] text-cyan-200"
                     >
-                      {tech}
+                      <TechIcon name={tech} className="w-3 h-3 shrink-0" />
+                      <span>{tech}</span>
                     </span>
                   ))}
                 </div>

@@ -7,6 +7,7 @@ import ProjectVisual from "./ProjectVisual";
 import ProjectPreviewPopup from "./ProjectPreviewPopup";
 import ProjectModal from "./ProjectModal";
 import Magnetic from "./Magnetic";
+import TechIcon from "./TechIcon";
 
 const CATEGORIES = ["All", "Database & SQL", "Data Analytics", "AI & NLP", "Game Dev & 3D"];
 
@@ -189,6 +190,22 @@ export default function ProjectsSection() {
                   <div className="group-hover:scale-[1.03] transition-transform duration-500">
                     <ProjectVisual type={project.visualType} />
                   </div>
+                  {/* Hover-only looping gameplay GIF overlay (keeps card size identical to all other cards) */}
+                  {project.gameplayGif && (
+                    <div className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-slate-950 z-[5]">
+                      <img
+                        src={project.gameplayGif}
+                        alt={`${project.title} looping gameplay preview`}
+                        loading="lazy"
+                        className="w-full h-full object-cover block"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-slate-950/25" />
+                      <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/80 border border-cyan-400/35 backdrop-blur-md font-mono text-[9px] uppercase tracking-wider text-cyan-200">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#00e5ff] animate-pulse" />
+                        Live Gameplay
+                      </span>
+                    </div>
+                  )}
                   <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2 z-10">
                     <span className="px-2.5 py-1 rounded-full bg-slate-950/80 border border-white/12 backdrop-blur-md font-mono text-[10px] uppercase tracking-wider text-cyan-200">
                       {project.category}
@@ -228,23 +245,6 @@ export default function ProjectsSection() {
                       {project.shortOverview}
                     </p>
 
-                    {/* Embedded Looping Gameplay GIF (beneath description, above tech stack) */}
-                    {project.gameplayGif && (
-                      <div className="relative mt-3 overflow-hidden rounded-2xl border border-white/10 group-hover:border-[#00e5ff]/40 bg-slate-950/80 shadow-inner transition-colors duration-300">
-                        <img
-                          src={project.gameplayGif}
-                          alt={`${project.title} looping gameplay preview`}
-                          loading="lazy"
-                          className="w-full aspect-video object-cover block"
-                        />
-                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/45 via-transparent to-transparent" />
-                        <span className="pointer-events-none absolute bottom-2 right-2.5 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-950/80 border border-cyan-400/30 backdrop-blur-md font-mono text-[9px] uppercase tracking-wider text-cyan-200">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#00e5ff] animate-pulse" />
-                          Gameplay Loop
-                        </span>
-                      </div>
-                    )}
-
                     {/* Scannable Impact Metric Pills */}
                     {project.metrics?.length > 0 && (
                       <div className="flex flex-wrap gap-1.5 pt-1">
@@ -266,9 +266,10 @@ export default function ProjectsSection() {
                       {project.technologies.map((tech) => (
                         <span
                           key={tech}
-                          className="px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/[0.08] font-mono text-[11px] text-slate-300"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/[0.08] font-mono text-[11px] text-slate-300"
                         >
-                          {tech}
+                          <TechIcon name={tech} className="w-3.5 h-3.5 shrink-0" />
+                          <span>{tech}</span>
                         </span>
                       ))}
                     </div>

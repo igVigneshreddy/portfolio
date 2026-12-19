@@ -4,6 +4,7 @@ import { X, ExternalLink, CheckCircle2, Calendar, Layers, Play } from "lucide-re
 import { Github } from "./Icons";
 import ProjectVisual from "./ProjectVisual";
 import Magnetic from "./Magnetic";
+import TechIcon from "./TechIcon";
 
 export default function ProjectModal({ project, onClose }) {
   useEffect(() => {
@@ -118,9 +119,10 @@ export default function ProjectModal({ project, onClose }) {
                   {project.technologies.map((tech) => (
                     <span
                       key={tech}
-                      className="px-3 py-1.5 rounded-lg bg-cyan-400/10 border border-cyan-400/25 font-mono text-xs text-cyan-200"
+                      className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-cyan-400/10 border border-cyan-400/25 font-mono text-xs text-cyan-200"
                     >
-                      {tech}
+                      <TechIcon name={tech} className="w-3.5 h-3.5 shrink-0" />
+                      <span>{tech}</span>
                     </span>
                   ))}
                 </div>

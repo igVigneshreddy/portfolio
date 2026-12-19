@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { BarChart3, Database, Code2, Box } from "lucide-react";
 import { SKILL_CATEGORIES } from "../data/portfolioData";
 import Magnetic from "./Magnetic";
+import TechIcon from "./TechIcon";
 
 const ICONS = {
   analytics: BarChart3,
@@ -145,9 +146,10 @@ export default function SkillsSection() {
                   {category.skills.map((skill) => (
                     <span
                       key={skill}
-                      className={`px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-medium text-slate-200 bg-white/[0.04] border border-white/[0.08] transition-all duration-200 ${style.pill}`}
+                      className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-medium text-slate-200 bg-white/[0.04] border border-white/[0.08] transition-all duration-200 ${style.pill}`}
                     >
-                      {skill}
+                      <TechIcon name={skill} className="w-4 h-4 shrink-0" />
+                      <span>{skill}</span>
                     </span>
                   ))}
                 </div>
