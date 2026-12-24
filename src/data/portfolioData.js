@@ -4,10 +4,11 @@ export const assetUrl = (path) => `${BASE}${path.replace(/^\/+/, "")}`;
 
 export const PROFILE = {
   name: "Karna Vignesh",
-  greeting: "HELLO, I'M",
-  designation: "Data Analyst | Developer | Creative Technologist",
+  greeting: "KARNA VIGNESH",
+  manifesto: "Build worlds people feel, backed by data that makes sense.",
+  designation: "Data Analyst · Developer · 3D Technologist",
   intro:
-    "I turn data into meaningful insights and build technology-driven experiences through analytics, programming and interactive 3D development.",
+    "B.Tech CSE student bridging Python & SQL analytics with interactive Unity and Blender 3D worlds.",
   email: "vigneshreddy139@gmail.com",
   phone: "+91 7736955188",
   location: "Phagwara, Punjab / Cochin, Kerala",
@@ -15,16 +16,100 @@ export const PROFILE = {
   linkedin: "https://www.linkedin.com/in/karnavignesh",
   resumeUrl: assetUrl("karnavignesh_cv_final.pdf"),
   photoUrl: assetUrl("photo.jpg"),
-  status: "B.Tech CSE Student · Open to Internships",
+  status: "Open to Data & Dev Internships",
+};
+
+export const SHOWCASE_MEDIA = {
+  heroBust: assetUrl("showcase/hero-bust.jpg"),
+  heroFrames: [
+    {
+      id: "silent-world-web",
+      title: "Silent World",
+      subtitle: "Unity · WebGL Sonar",
+      image: assetUrl("showcase/silent-world.jpg"),
+      accent: "#38bdf8",
+    },
+    {
+      id: "horror-hallway-blender",
+      title: "Horror Hallway",
+      subtitle: "Blender 4.0 · Unity",
+      image: assetUrl("showcase/horror-hallway.jpg"),
+      accent: "#e2e8f0",
+    },
+    {
+      id: "sugarcane-production-visualization",
+      title: "Data Analytics",
+      subtitle: "Python · Power BI",
+      image: assetUrl("showcase/data-analytics.jpg"),
+      accent: "#7dd3fc",
+    },
+    {
+      id: "student-management-system",
+      title: "SQL Architecture",
+      subtitle: "MySQL · 6-Table Schema",
+      image: assetUrl("showcase/sql-systems.jpg"),
+      accent: "#34d399",
+    },
+  ],
+  crystalWorlds: [
+    {
+      id: "silent-world-web",
+      indexLabel: "01 / 04",
+      shortName: "Silent World",
+      realmTitle: "SILENT WORLD",
+      subtitle: "Acoustic Echolocation · WebGL Build",
+      meta: "UNITY · C# · BLENDER · PLAYABLE LIVE",
+      image: assetUrl("showcase/silent-world.jpg"),
+      accentHex: "#38bdf8",
+      rimHex: "#67e8f9",
+      crystalSeed: 1.0,
+    },
+    {
+      id: "horror-hallway-blender",
+      indexLabel: "02 / 04",
+      shortName: "Horror Hallway",
+      realmTitle: "HORROR HALLWAY",
+      subtitle: "First-Person Corridor · Atmospheric Lighting",
+      meta: "BLENDER 4.0 · FBX · C# TRIGGERS",
+      image: assetUrl("showcase/horror-hallway.jpg"),
+      accentHex: "#d4d4d8",
+      rimHex: "#f4f4f5",
+      crystalSeed: 2.3,
+    },
+    {
+      id: "sugarcane-production-visualization",
+      indexLabel: "03 / 04",
+      shortName: "Data Analytics",
+      realmTitle: "DATA TOPOGRAPHY",
+      subtitle: "10,000+ Records · Python EDA & Power BI",
+      meta: "PYTHON · PANDAS · MATPLOTLIB · DAX",
+      image: assetUrl("showcase/data-analytics.jpg"),
+      accentHex: "#7dd3fc",
+      rimHex: "#e0f2fe",
+      crystalSeed: 3.7,
+    },
+    {
+      id: "student-management-system",
+      indexLabel: "04 / 04",
+      shortName: "SQL Systems",
+      realmTitle: "RELATIONAL CORE",
+      subtitle: "Normalized 6-Table Architecture · 500+ Profiles",
+      meta: "MYSQL · INDEXING · TRANSACTIONS",
+      image: assetUrl("showcase/sql-systems.jpg"),
+      accentHex: "#34d399",
+      rimHex: "#a7f3d0",
+      crystalSeed: 5.1,
+    },
+  ],
 };
 
 export const NAV_ITEMS = [
   { id: "home", label: "Home" },
+  { id: "projects", label: "Work" },
   { id: "about", label: "About" },
-  { id: "skills", label: "Skills" },
-  { id: "projects", label: "Projects" },
+  { id: "skills", label: "Stack" },
   { id: "education", label: "Education" },
-  { id: "certifications", label: "Certifications" },
+  { id: "certifications", label: "Certs" },
   { id: "contact", label: "Contact" },
 ];
 
@@ -35,19 +120,19 @@ export const ABOUT_STATS = [
     detail: "Gold Badge verified (Jun 2025)",
   },
   {
-    value: "6.62",
-    label: "B.Tech CSE CGPA",
-    detail: "Lovely Professional University",
+    value: "10k+",
+    label: "Records Analyzed",
+    detail: "Python EDA & Power BI models",
+  },
+  {
+    value: "WebGL",
+    label: "Playable Release",
+    detail: "Silent World live on Unity Play",
   },
   {
     value: "4",
     label: "Certifications",
     detail: "freeCodeCamp, HackerRank, E-Box & DataCamp",
-  },
-  {
-    value: "5",
-    label: "Featured Projects",
-    detail: "Analytics, SQL & 3D Game Dev",
   },
 ];
 
@@ -219,6 +304,7 @@ export const PROJECTS = [
   },
   {
     id: "silent-world-web",
+    featured: true,
     title: "Silent World Web",
     category: "Game Dev & 3D",
     status: "Playable · WebGL",

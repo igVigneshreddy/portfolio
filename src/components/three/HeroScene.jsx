@@ -471,11 +471,11 @@ export default function HeroScene() {
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
-      className="relative w-full h-[360px] sm:h-[440px] lg:h-[520px] select-none touch-none cursor-grab active:cursor-grabbing"
-      aria-label="Interactive custom low-poly 3D cyber relic model that rotates with cursor drag"
+      className="relative w-full h-[360px] sm:h-[420px] lg:h-[480px] select-none touch-none cursor-grab active:cursor-grabbing"
+      aria-label="Interactive custom low-poly 3D model that rotates with cursor drag"
     >
-      {/* Electric Cyan + Violet backdrop aura */}
-      <div className="pointer-events-none absolute inset-10 rounded-full bg-gradient-to-tr from-[#00e5ff]/14 via-blue-500/8 to-violet-500/14 blur-3xl" />
+      {/* Subtle monochrome studio rim aura */}
+      <div className="pointer-events-none absolute inset-12 rounded-full bg-gradient-to-tr from-white/[0.04] via-sky-400/[0.04] to-transparent blur-3xl" />
 
       <Canvas
         camera={{ position: [0, 0, 6.25], fov: 44 }}
@@ -515,14 +515,14 @@ export default function HeroScene() {
       </Canvas>
 
       {/* Corner HUD metadata */}
-      <div className="pointer-events-none absolute bottom-3 right-3 hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-950/70 border border-cyan-400/25 backdrop-blur-md">
+      <div className="pointer-events-none absolute bottom-3.5 right-3.5 hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#09090b]/85 border border-white/[0.1] backdrop-blur-md">
         <span
           className={`w-1.5 h-1.5 rounded-full ${
-            dragging ? "bg-emerald-400 scale-125" : "bg-[#00e5ff] animate-pulse"
+            dragging ? "bg-emerald-400 scale-125" : "bg-zinc-300"
           } transition-transform`}
         />
-        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-cyan-200/90">
-          {dragging ? "Rotating Low-Poly Model" : "Low-Poly 3D · Drag to Inspect"}
+        <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-300">
+          {dragging ? "Rotating 3D Model" : "Interactive 3D · Drag to Rotate"}
         </span>
       </div>
     </div>

@@ -482,11 +482,11 @@ export default function LiquidPortrait({ imageUrl, alt }) {
       {/* Subtle liquid-reveal badge */}
       {canUseWebGL && (
         <div
-          className={`pointer-events-none absolute top-3 right-3 z-20 px-2.5 py-1 rounded-full bg-slate-950/75 border border-cyan-400/30 backdrop-blur-md font-mono text-[10px] uppercase tracking-wider text-cyan-200 transition-opacity duration-300 ${
+          className={`pointer-events-none absolute top-3 right-3 z-20 px-2.5 py-1 rounded-full bg-[#09090b]/85 border border-white/[0.12] backdrop-blur-md font-mono text-[10px] uppercase tracking-wider text-zinc-300 transition-opacity duration-300 ${
             isHovering ? "opacity-45" : "opacity-95"
           }`}
         >
-          Hover · Decrypt Layer
+          Hover · Reveal Layer
         </div>
       )}
     </div>
