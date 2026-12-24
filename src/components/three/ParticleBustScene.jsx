@@ -3,30 +3,86 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { isWebGLAvailable, prefersReducedMotion } from "../../utils/webgl";
 import { SHOWCASE_MEDIA } from "../../data/portfolioData";
+import { soundEngine } from "../../utils/soundEngine";
+
+const DEFAULT_ACCENT = "#38bdf8";
 
 const VERTEX_SHADER = `
+  attribute vec3 aNormal;
   attribute float aSize;
   attribute float aLum;
-  attribute float aExcite;
-  attribute float aDrift;
+  attribute float aSeed;
 
   uniform float uPixelRatio;
+  uniform float uTime;
+  uniform vec2 uCursor;
+  uniform float uCursorActive;
+  uniform vec4 uPulse0;
+  uniform vec4 uPulse1;
+  uniform float uReducedMotion;
 
+  varying vec3 vWorldPos;
+  varying vec3 vNormalWorld;
   varying float vLum;
-  varying float vExcite;
-  varying float vDrift;
-  varying float vDepth;
+  varying float vHoverWave;
+  varying float vSonar;
+  varying float vBlur;
+
+  float evalPulseRing(vec2 p, vec4 pulse, float maxSpeed) {
+    if (pulse.w <= 0.001 || pulse.z < 0.0) return 0.0;
+    float radius = pulse.z * maxSpeed;
+    float d = length(p - pulse.xy);
+    float ring = exp(-pow((d - radius) / 0.22, 2.0));
+    float fade = exp(-pulse.z * 1.05);
+    return ring * fade * pulse.w;
+  }
 
   void main() {
+    vec3 p = position;
+    float motion = 1.0 - uReducedMotion;
+
+    // Subtle in-place micro-breathing (strictly contained inside the bust silhouette)
+    p.z += motion * sin(uTime * 1.15 + aSeed) * 0.014;
+    p.x += motion * cos(uTime * 0.85 + aSeed * 1.3) * 0.003;
+    p.y += motion * sin(uTime * 0.92 + aSeed * 0.7) * 0.003;
+
+    // 1. Hover 3D Sonar Relief Wave (pure Z-axis tactile elevation, zero horizontal scatter)
+    float hoverDist = length(p.xy - uCursor);
+    float tactileSwell = exp(-hoverDist * hoverDist / 0.48);
+    float microRipple = (0.5 + 0.5 * sin(hoverDist * 11.0 - uTime * 4.4)) * exp(-hoverDist * 1.65);
+    float hoverWave = clamp(tactileSwell * 0.85 + microRipple * 0.35, 0.0, 1.0) * uCursorActive * motion;
+    p.z += hoverWave * 0.30;
+
+    // 2. Click Concentric Sonar Pulse Rings
+    float clickSonar =
+      evalPulseRing(p.xy, uPulse0, 2.75) +
+      evalPulseRing(p.xy, uPulse1, 2.75);
+
+    // 3. Faint Ambient Idle Sonar Heartbeat (every 6.5s so bust feels alive before hover)
+    float cycle = mod(uTime + 1.8, 6.5);
+    float idleRadius = cycle * 1.65;
+    float idleDist = length(p.xy - vec2(0.0, 0.16));
+    float idleRing = exp(-pow((idleDist - idleRadius) / 0.24, 2.0)) * exp(-cycle * 0.85) * 0.32 * motion;
+
+    float totalSonar = clamp(clickSonar + idleRing, 0.0, 1.35);
+    p.z += totalSonar * 0.22;
+
+    vec4 worldPosition = modelMatrix * vec4(p, 1.0);
+    vWorldPos = worldPosition.xyz;
+    vNormalWorld = normalize(mat3(modelMatrix) * aNormal);
     vLum = aLum;
-    vExcite = aExcite;
-    vDrift = aDrift;
+    vHoverWave = hoverWave;
+    vSonar = totalSonar;
 
-    vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
-    vDepth = clamp((-mvPosition.z - 2.6) / 4.2, 0.0, 1.0);
+    vec4 mvPosition = viewMatrix * worldPosition;
 
-    float exciteBoost = 1.0 + aExcite * 0.42;
-    gl_PointSize = aSize * exciteBoost * uPixelRatio * (3.9 / max(-mvPosition.z, 0.5));
+    // 4. Cinema Macro Depth-of-Field (sharp foreground facial/hair planes, softer deep back edges)
+    float focalDist = abs(-mvPosition.z - 4.48);
+    float dofBlur = smoothstep(0.32, 1.35, focalDist);
+    vBlur = dofBlur;
+
+    float sizeBoost = 1.0 + hoverWave * 0.28 + totalSonar * 0.32 + dofBlur * 0.38;
+    gl_PointSize = aSize * sizeBoost * uPixelRatio * (3.95 / max(-mvPosition.z, 0.5));
     gl_Position = projectionMatrix * mvPosition;
   }
 `;
@@ -34,41 +90,71 @@ const VERTEX_SHADER = `
 const FRAGMENT_SHADER = `
   precision highp float;
 
+  uniform vec3 uLightPos;
+  uniform vec3 uAccentColor;
+  uniform float uAccentBoost;
+
+  varying vec3 vWorldPos;
+  varying vec3 vNormalWorld;
   varying float vLum;
-  varying float vExcite;
-  varying float vDrift;
-  varying float vDepth;
+  varying float vHoverWave;
+  varying float vSonar;
+  varying float vBlur;
 
   void main() {
     vec2 centered = gl_PointCoord - vec2(0.5);
     float dist = length(centered);
     if (dist > 0.5) discard;
 
-    // Crisp matte mineral grain falloff (avoids glowing neon blobs)
-    float grain = smoothstep(0.5, 0.14, dist);
+    // Cinema macro depth-of-field grain softness (crisp foreground, soft bokeh back contours)
+    float innerEdge = mix(0.24, 0.03, vBlur);
+    float grain = smoothstep(0.5, innerEdge, dist);
 
-    // Matte obsidian-stone to warm silver rim palette (balanced shadow separation)
-    vec3 deepObsidian = vec3(0.25, 0.26, 0.30);
-    vec3 sculptedSilver = vec3(0.80, 0.82, 0.86);
-    vec3 warmRimHighlight = vec3(0.96, 0.95, 0.93);
+    // Real-time 3D studio directional lighting from cursor-driven spotlight
+    vec3 N = normalize(vNormalWorld);
+    vec3 L = normalize(uLightPos - vWorldPos);
+    vec3 V = normalize(cameraPosition - vWorldPos);
+    vec3 H = normalize(L + V);
 
-    vec3 baseColor = mix(deepObsidian, sculptedSilver, smoothstep(0.06, 0.70, vLum));
-    baseColor = mix(baseColor, warmRimHighlight, smoothstep(0.70, 1.0, vLum) * 0.78);
+    float ndotl = max(dot(N, L), 0.0);
+    float spec = pow(max(dot(N, H), 0.0), 20.0);
+    float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.3);
 
-    // Excited particles shift temporarily to pale cyan / warm silver
-    vec3 exciteColor = mix(vec3(0.68, 0.89, 0.99), vec3(0.97, 0.91, 0.80), vDrift);
-    vec3 finalColor = mix(baseColor, exciteColor, clamp(vExcite * 0.9, 0.0, 1.0));
+    // Matte obsidian-to-sculpted-silver base tone
+    vec3 deepObsidian = vec3(0.20, 0.21, 0.25);
+    vec3 sculptedSilver = vec3(0.76, 0.78, 0.83);
+    vec3 warmStudioWhite = vec3(0.96, 0.96, 0.98);
 
-    float baseAlpha = mix(0.56, 0.98, vLum);
-    baseAlpha *= mix(1.0, 0.58, vDrift * 0.7);
-    baseAlpha *= mix(1.0, 0.72, vDepth);
+    vec3 baseTone = mix(deepObsidian, sculptedSilver, smoothstep(0.05, 0.72, vLum));
+    baseTone = mix(baseTone, warmStudioWhite, smoothstep(0.72, 1.0, vLum) * 0.72);
 
-    gl_FragColor = vec4(finalColor, grain * baseAlpha);
+    // Live 3D studio spotlight shading + specular contour catch
+    float studioKey = 0.74 + ndotl * 0.44;
+    vec3 litColor = baseTone * studioKey;
+    litColor += mix(warmStudioWhite, uAccentColor, 0.32 + uAccentBoost * 0.45) * spec * (0.28 + vLum * 0.42);
+
+    // Card-synced studio rim light wrapping around silhouette contours
+    float rimStrength = (0.22 + uAccentBoost * 0.52) * fresnel * (0.35 + vLum * 0.65);
+    litColor += uAccentColor * rimStrength;
+
+    // Hover Z-depth relief bloom (crisp illuminated silver-accent sheen)
+    vec3 hoverTint = mix(vec3(0.92, 0.95, 1.0), uAccentColor, 0.52);
+    litColor = mix(litColor, hoverTint, clamp(vHoverWave * 0.52, 0.0, 0.65));
+
+    // Sonar pulse ring illumination tracing facial features and hair waves
+    vec3 sonarTint = mix(uAccentColor, vec3(0.94, 0.98, 1.0), 0.45);
+    litColor += sonarTint * vSonar * (0.48 + vLum * 0.55);
+
+    float alpha = mix(0.56, 0.98, vLum);
+    alpha *= mix(1.0, 0.66, vBlur);
+    alpha = min(1.0, alpha + vSonar * 0.25 + vHoverWave * 0.14);
+
+    gl_FragColor = vec4(litColor, grain * alpha);
   }
 `;
 
-function sampleBustParticles(img, isCompact) {
-  const sampleW = isCompact ? 148 : 205;
+function sampleSculptedBust(img, isCompact) {
+  const sampleW = isCompact ? 156 : 216;
   const aspect = img.naturalHeight / Math.max(img.naturalWidth, 1);
   const sampleH = Math.round(sampleW * aspect);
 
@@ -77,9 +163,14 @@ function sampleBustParticles(img, isCompact) {
   canvas.height = sampleH;
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   ctx.drawImage(img, 0, 0, sampleW, sampleH);
-  const { data } = ctx.getImageData(0, 0, sampleW, sampleH).data
-    ? { data: ctx.getImageData(0, 0, sampleW, sampleH).data }
-    : { data: new Uint8ClampedArray() };
+  const { data } = ctx.getImageData(0, 0, sampleW, sampleH);
+
+  // Precompute luminance field so we can estimate clean 3D surface normals via central differences
+  const lumGrid = new Float32Array(sampleW * sampleH);
+  for (let i = 0; i < sampleW * sampleH; i++) {
+    const idx = i * 4;
+    lumGrid[i] = (data[idx] * 0.299 + data[idx + 1] * 0.587 + data[idx + 2] * 0.114) / 255;
+  }
 
   const seeded = (n) => {
     const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453;
@@ -87,128 +178,134 @@ function sampleBustParticles(img, isCompact) {
   };
 
   const pts = [];
-  const scaleY = 4.15;
+  const scaleY = 4.22;
   const scaleX = scaleY / aspect;
 
-  for (let y = 0; y < sampleH; y++) {
+  for (let y = 1; y < sampleH - 1; y++) {
     const ny = y / sampleH;
-    for (let x = 0; x < sampleW; x++) {
+    for (let x = 1; x < sampleW - 1; x++) {
       const nx = x / sampleW;
+      const lum = lumGrid[y * sampleW + x];
 
-      const idx = (y * sampleW + x) * 4;
-      const lum = (data[idx] * 0.299 + data[idx + 1] * 0.587 + data[idx + 2] * 0.114) / 255;
+      if (lum < 0.048) continue;
 
-      if (lum < 0.055) continue;
+      const keepProb = lum > 0.2 ? 0.94 : 0.42 + lum * 2.2;
+      if (seeded(x * 131 + y * 977) > keepProb) continue;
 
-      // Keep porous natural grain density: denser on sculpted highlights, sparser in deep shadow
-      const keepProb = lum > 0.22 ? 0.92 : 0.35 + lum * 2.1;
-      const r1 = seeded(x * 131 + y * 977);
-      if (r1 > keepProb) continue;
-
-      const jx = (seeded(x * 17 + y * 53) - 0.5) * (scaleX / sampleW) * 1.15;
-      const jy = (seeded(x * 41 + y * 89) - 0.5) * (scaleY / sampleH) * 1.15;
+      const jx = (seeded(x * 17 + y * 53) - 0.5) * (scaleX / sampleW) * 0.92;
+      const jy = (seeded(x * 41 + y * 89) - 0.5) * (scaleY / sampleH) * 0.92;
 
       const px = (nx - 0.5) * scaleX + jx;
       const py = (0.5 - ny) * scaleY + jy;
 
-      // 3D cylindrical head/shoulder depth relief driven by brightness + radial contour
-      const radial = Math.max(0, 1 - Math.pow((nx - 0.5) * 2.15, 2));
-      const verticalCurve = Math.max(0, 1 - Math.pow((ny - 0.48) * 1.7, 2));
+      // Cylindrical bust relief depth (eyes/nose/front hair sit forward; back hair/shoulders curve deeper)
+      const radial = Math.max(0, 1 - Math.pow((nx - 0.5) * 2.1, 2));
+      const verticalCurve = Math.max(0, 1 - Math.pow((ny - 0.47) * 1.65, 2));
       const pz =
-        (lum * 0.78 + radial * verticalCurve * 0.48 - 0.42) +
-        (seeded(x * 73 + y * 29) - 0.5) * 0.08;
+        lum * 0.86 +
+        radial * verticalCurve * 0.56 -
+        0.52 +
+        (seeded(x * 73 + y * 29) - 0.5) * 0.04;
 
-      const isRightEdge = nx > 0.62 && lum < 0.48;
-      const driftWeight = isRightEdge ? 0.45 + seeded(x * 19 + y * 37) * 0.55 : seeded(x * 11 + y * 23) * 0.18;
+      // Estimate 3D surface normal from luminance gradient + curved head/shoulder contour
+      const dLx = lumGrid[y * sampleW + (x + 1)] - lumGrid[y * sampleW + (x - 1)];
+      const dLy = lumGrid[(y + 1) * sampleW + x] - lumGrid[(y - 1) * sampleW + x];
+
+      let nrmX = -dLx * 2.4 + (nx - 0.5) * 1.35;
+      let nrmY = dLy * 2.4 + (0.46 - ny) * 0.65;
+      let nrmZ = 0.85;
+      const invLen = 1.0 / Math.max(Math.hypot(nrmX, nrmY, nrmZ), 0.0001);
+      nrmX *= invLen;
+      nrmY *= invLen;
+      nrmZ *= invLen;
 
       pts.push({
         x: px,
         y: py,
         z: pz,
+        nx: nrmX,
+        ny: nrmY,
+        nz: nrmZ,
         lum: Math.min(1, Math.pow(lum, 0.88) * 1.12),
-        size: 1.55 + lum * 1.65 + seeded(x * 5 + y * 7) * 0.85,
-        drift: driftWeight,
+        size: 1.55 + lum * 1.55 + seeded(x * 5 + y * 7) * 0.72,
         seed: seeded(x * 97 + y * 61) * Math.PI * 2,
       });
-
-      // Spawn extra wispy porous particles detaching softly off the right hair/shoulder silhouette
-      if (nx > 0.66 && ny > 0.18 && ny < 0.84 && lum > 0.12 && seeded(x * 211 + y * 43) > 0.78) {
-        const offset = 0.08 + seeded(x * 31 + y * 101) * 0.42;
-        pts.push({
-          x: px + offset,
-          y: py + (seeded(x * 13 + y * 71) - 0.5) * 0.18,
-          z: pz - offset * 0.35,
-          lum: lum * 0.72,
-          size: 1.15 + seeded(x * 23 + y * 67) * 1.1,
-          drift: 0.95,
-          seed: seeded(x * 59 + y * 83) * Math.PI * 2,
-        });
-      }
     }
   }
 
   const count = pts.length;
   const positions = new Float32Array(count * 3);
-  const homes = new Float32Array(count * 3);
-  const velocities = new Float32Array(count * 3);
+  const normals = new Float32Array(count * 3);
   const sizes = new Float32Array(count);
   const lums = new Float32Array(count);
-  const excites = new Float32Array(count);
-  const drifts = new Float32Array(count);
   const seeds = new Float32Array(count);
 
   for (let i = 0; i < count; i++) {
     const p = pts[i];
     const i3 = i * 3;
-    // Start slightly dispersed so particles assemble gracefully on first mount
-    positions[i3] = p.x + Math.cos(p.seed) * 0.45;
-    positions[i3 + 1] = p.y + Math.sin(p.seed) * 0.35;
-    positions[i3 + 2] = p.z - 0.35;
-
-    homes[i3] = p.x;
-    homes[i3 + 1] = p.y;
-    homes[i3 + 2] = p.z;
-
+    positions[i3] = p.x;
+    positions[i3 + 1] = p.y;
+    positions[i3 + 2] = p.z;
+    normals[i3] = p.nx;
+    normals[i3 + 1] = p.ny;
+    normals[i3 + 2] = p.nz;
     sizes[i] = p.size;
     lums[i] = p.lum;
-    excites[i] = 0;
-    drifts[i] = p.drift;
     seeds[i] = p.seed;
   }
 
-  return { count, positions, homes, velocities, sizes, lums, excites, drifts, seeds };
+  return { count, positions, normals, sizes, lums, seeds };
 }
 
-function ParticleBustMesh({ data, pointerWorldRef, pointerActiveRef, globalMouseRef, reducedMotion }) {
+function ParticleBustMesh({
+  data,
+  pointerLocalRef,
+  pointerActiveRef,
+  globalMouseRef,
+  pulsesRef,
+  accentHex,
+  accentBoost,
+  reducedMotion,
+}) {
   const groupRef = useRef(null);
-  const pointsRef = useRef(null);
-  const prevCursorRef = useRef(new THREE.Vector3(0, 0, 0));
-  const cursorVelRef = useRef(new THREE.Vector3(0, 0, 0));
-  const simRef = useRef(null);
+  const matRef = useRef(null);
+  const smoothCursorRef = useRef(new THREE.Vector2(0, 0.1));
+  const smoothActiveRef = useRef(0);
+  const smoothLightRef = useRef(new THREE.Vector3(2.2, 2.0, 3.6));
+  const goalLightRef = useRef(new THREE.Vector3(2.2, 2.0, 3.6));
+  const targetAccentRef = useRef(new THREE.Color(accentHex || DEFAULT_ACCENT));
+  const smoothBoostRef = useRef(0);
   const { gl } = useThree();
 
   const geometry = useMemo(() => {
     const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(data.positions), 3));
+    geo.setAttribute("position", new THREE.BufferAttribute(data.positions, 3));
+    geo.setAttribute("aNormal", new THREE.BufferAttribute(data.normals, 3));
     geo.setAttribute("aSize", new THREE.BufferAttribute(data.sizes, 1));
     geo.setAttribute("aLum", new THREE.BufferAttribute(data.lums, 1));
-    geo.setAttribute("aExcite", new THREE.BufferAttribute(new Float32Array(data.excites), 1));
-    geo.setAttribute("aDrift", new THREE.BufferAttribute(data.drifts, 1));
+    geo.setAttribute("aSeed", new THREE.BufferAttribute(data.seeds, 1));
     return geo;
-  }, [data]);
-
-  useEffect(() => {
-    simRef.current = {
-      velocities: new Float32Array(data.count * 3),
-    };
   }, [data]);
 
   const uniforms = useMemo(
     () => ({
       uPixelRatio: { value: Math.min(gl.getPixelRatio(), 2) },
+      uTime: { value: 0 },
+      uCursor: { value: new THREE.Vector2(0, 0.1) },
+      uCursorActive: { value: 0 },
+      uLightPos: { value: new THREE.Vector3(2.2, 2.0, 3.6) },
+      uAccentColor: { value: new THREE.Color(DEFAULT_ACCENT) },
+      uAccentBoost: { value: 0 },
+      uPulse0: { value: new THREE.Vector4(0, 0, -1, 0) },
+      uPulse1: { value: new THREE.Vector4(0, 0, -1, 0) },
+      uReducedMotion: { value: reducedMotion ? 1.0 : 0.0 },
     }),
-    [gl]
+    [gl, reducedMotion]
   );
+
+  useEffect(() => {
+    targetAccentRef.current.set(accentHex || DEFAULT_ACCENT);
+  }, [accentHex]);
 
   useEffect(() => {
     return () => {
@@ -217,134 +314,82 @@ function ParticleBustMesh({ data, pointerWorldRef, pointerActiveRef, globalMouse
   }, [geometry]);
 
   useFrame((state, delta) => {
-    const dt = Math.min(delta, 0.045);
+    const dt = Math.min(delta, 0.05);
     const t = state.clock.elapsedTime;
+    const mat = matRef.current;
 
+    // Subtle 3D gaze tilt following cursor smoothly
     if (groupRef.current) {
-      const targetRotY = globalMouseRef.current.x * 0.24 - 0.06;
-      const targetRotX = -globalMouseRef.current.y * 0.14 + 0.02;
-      groupRef.current.rotation.y = THREE.MathUtils.lerp(groupRef.current.rotation.y, targetRotY, dt * 3.2);
-      groupRef.current.rotation.x = THREE.MathUtils.lerp(groupRef.current.rotation.x, targetRotX, dt * 3.2);
+      const targetRotY = reducedMotion ? -0.05 : globalMouseRef.current.x * 0.26 - 0.05;
+      const targetRotX = reducedMotion ? 0.02 : -globalMouseRef.current.y * 0.16 + 0.02;
+      groupRef.current.rotation.y = THREE.MathUtils.lerp(groupRef.current.rotation.y, targetRotY, dt * 3.4);
+      groupRef.current.rotation.x = THREE.MathUtils.lerp(groupRef.current.rotation.x, targetRotX, dt * 3.4);
     }
 
-    const sim = simRef.current;
-    if (!sim) return;
+    if (!mat) return;
 
-    const posAttr = geometry.getAttribute("position");
-    const exciteAttr = geometry.getAttribute("aExcite");
-    const pos = posAttr.array;
-    const homes = data.homes;
-    const vel = sim.velocities;
-    const excites = exciteAttr.array;
-    const drifts = data.drifts;
-    const seeds = data.seeds;
-    const count = data.count;
-
-    // Transform pointer into bust local coordinates
-    const active = pointerActiveRef.current && !reducedMotion;
-    const cx = pointerWorldRef.current.x;
-    const cy = pointerWorldRef.current.y;
-
-    if (active) {
-      cursorVelRef.current.x = THREE.MathUtils.lerp(cursorVelRef.current.x, cx - prevCursorRef.current.x, 0.45);
-      cursorVelRef.current.y = THREE.MathUtils.lerp(cursorVelRef.current.y, cy - prevCursorRef.current.y, 0.45);
-      prevCursorRef.current.set(cx, cy, 0);
-    } else {
-      cursorVelRef.current.multiplyScalar(0.85);
+    // Smooth hover sonar relief coordinate & intensity
+    smoothActiveRef.current = THREE.MathUtils.lerp(
+      smoothActiveRef.current,
+      pointerActiveRef.current ? 1.0 : 0.0,
+      dt * 5.5
+    );
+    if (pointerActiveRef.current) {
+      smoothCursorRef.current.x = THREE.MathUtils.lerp(
+        smoothCursorRef.current.x,
+        pointerLocalRef.current.x,
+        dt * 11.0
+      );
+      smoothCursorRef.current.y = THREE.MathUtils.lerp(
+        smoothCursorRef.current.y,
+        pointerLocalRef.current.y,
+        dt * 11.0
+      );
     }
 
-    const cvx = cursorVelRef.current.x;
-    const cvy = cursorVelRef.current.y;
-    const speedMag = Math.min(0.45, Math.hypot(cvx, cvy));
+    // Live 3D studio spotlight tracks cursor across sculpture
+    goalLightRef.current.set(
+      1.1 + globalMouseRef.current.x * 3.4,
+      1.2 - globalMouseRef.current.y * 2.6,
+      3.2 + smoothActiveRef.current * 0.8
+    );
+    smoothLightRef.current.lerp(goalLightRef.current, dt * 4.5);
 
-    const radius = 0.78 + speedMag * 1.4;
-    const radiusSq = radius * radius;
-    const springK = reducedMotion ? 10.0 : 5.4;
-    const damping = Math.pow(0.86, dt * 60);
-    const motionAmp = reducedMotion ? 0.0 : 1.0;
+    // Card-synced rim light color & intensity
+    mat.uniforms.uAccentColor.value.lerp(targetAccentRef.current, dt * 4.2);
+    smoothBoostRef.current = THREE.MathUtils.lerp(
+      smoothBoostRef.current,
+      accentBoost ? 1.0 : 0.0,
+      dt * 4.5
+    );
 
-    for (let i = 0; i < count; i++) {
-      const i3 = i * 3;
-      const seed = seeds[i];
-      const drift = drifts[i];
-
-      // Subtle continuous organic grain breathing & gentle drift along porous edge
-      const driftX =
-        motionAmp *
-        (Math.sin(t * 0.75 + seed) * 0.016 +
-          drift * (0.045 + Math.sin(t * 0.55 + seed * 1.7) * 0.032));
-      const driftY =
-        motionAmp *
-        (Math.cos(t * 0.68 + seed * 1.3) * 0.015 +
-          drift * Math.cos(t * 0.48 + seed) * 0.025);
-      const driftZ = motionAmp * Math.sin(t * 0.62 + seed * 0.9) * (0.018 + drift * 0.03);
-
-      const tx = homes[i3] + driftX;
-      const ty = homes[i3 + 1] + driftY;
-      const tz = homes[i3 + 2] + driftZ;
-
-      let px = pos[i3];
-      let py = pos[i3 + 1];
-      let pz = pos[i3 + 2];
-
-      let vx = vel[i3];
-      let vy = vel[i3 + 1];
-      let vz = vel[i3 + 2];
-
-      // Spring pull toward home position
-      vx += (tx - px) * springK * dt;
-      vy += (ty - py) * springK * dt;
-      vz += (tz - pz) * springK * dt;
-
-      let excite = excites[i] * Math.pow(0.94, dt * 60);
-
-      if (active) {
-        const dx = px - cx;
-        const dy = py - cy;
-        const dSq = dx * dx + dy * dy;
-
-        if (dSq < radiusSq && dSq > 0.00001) {
-          const dist = Math.sqrt(dSq);
-          const falloff = 1.0 - dist / radius;
-          const strength = falloff * falloff;
-
-          // Radial scatter + tangential swirl + cursor directional wake
-          const nx = dx / dist;
-          const ny = dy / dist;
-          const swirlX = -ny;
-          const swirlY = nx;
-
-          const push = (2.15 + speedMag * 7.5) * strength * dt;
-          vx += (nx * 0.72 + swirlX * 0.45) * push + cvx * strength * 1.9;
-          vy += (ny * 0.72 + swirlY * 0.45) * push + cvy * strength * 1.9;
-          vz += (Math.sin(seed + t * 3.0) * 0.8 + 0.4) * push;
-
-          excite = Math.min(1.0, excite + strength * 0.65);
+    // Advance active click sonar pulses
+    const pulses = pulsesRef.current;
+    for (let i = 0; i < 2; i++) {
+      const p = pulses[i];
+      if (p.w > 0) {
+        p.z += dt;
+        if (p.z > 3.2) {
+          p.w = 0;
+          p.z = -1;
         }
       }
-
-      vx *= damping;
-      vy *= damping;
-      vz *= damping;
-
-      pos[i3] = px + vx;
-      pos[i3 + 1] = py + vy;
-      pos[i3 + 2] = pz + vz;
-
-      vel[i3] = vx;
-      vel[i3 + 1] = vy;
-      vel[i3 + 2] = vz;
-      excites[i] = excite;
     }
 
-    posAttr.needsUpdate = true;
-    exciteAttr.needsUpdate = true;
+    mat.uniforms.uTime.value = t;
+    mat.uniforms.uCursor.value.copy(smoothCursorRef.current);
+    mat.uniforms.uCursorActive.value = smoothActiveRef.current;
+    mat.uniforms.uLightPos.value.copy(smoothLightRef.current);
+    mat.uniforms.uAccentBoost.value = smoothBoostRef.current;
+    mat.uniforms.uPulse0.value.copy(pulses[0]);
+    mat.uniforms.uPulse1.value.copy(pulses[1]);
   });
 
   return (
     <group ref={groupRef}>
-      <points ref={pointsRef} geometry={geometry} frustumCulled={false}>
+      <points geometry={geometry} frustumCulled={false}>
         <shaderMaterial
+          ref={matRef}
           vertexShader={VERTEX_SHADER}
           fragmentShader={FRAGMENT_SHADER}
           uniforms={uniforms}
@@ -360,16 +405,16 @@ function ParticleBustMesh({ data, pointerWorldRef, pointerActiveRef, globalMouse
 function AmbientDustMotes({ reducedMotion }) {
   const ref = useRef(null);
   const geo = useMemo(() => {
-    const count = 90;
+    const count = 80;
     const arr = new Float32Array(count * 3);
     const seeded = (n) => {
       const x = Math.sin(n * 19.19 + 41.3) * 43758.5453;
       return x - Math.floor(x);
     };
     for (let i = 0; i < count; i++) {
-      arr[i * 3] = (seeded(i * 3 + 1) - 0.5) * 6.5;
+      arr[i * 3] = (seeded(i * 3 + 1) - 0.5) * 6.4;
       arr[i * 3 + 1] = (seeded(i * 3 + 2) - 0.5) * 5.2;
-      arr[i * 3 + 2] = (seeded(i * 3 + 3) - 0.5) * 3.0 - 0.5;
+      arr[i * 3 + 2] = (seeded(i * 3 + 3) - 0.5) * 2.8 - 0.6;
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(arr, 3));
@@ -380,16 +425,16 @@ function AmbientDustMotes({ reducedMotion }) {
 
   useFrame((_, delta) => {
     if (!ref.current || reducedMotion) return;
-    ref.current.rotation.y += delta * 0.025;
+    ref.current.rotation.y += delta * 0.02;
   });
 
   return (
     <points ref={ref} geometry={geo}>
       <pointsMaterial
-        size={0.026}
+        size={0.024}
         color="#d4d4d8"
         transparent
-        opacity={0.28}
+        opacity={0.22}
         depthWrite={false}
         sizeAttenuation
       />
@@ -397,38 +442,55 @@ function AmbientDustMotes({ reducedMotion }) {
   );
 }
 
-function InteractiveHitPlane({ pointerWorldRef, pointerActiveRef }) {
+function InteractiveHitPlane({ pointerLocalRef, pointerActiveRef, onTriggerPulse }) {
   return (
     <mesh
       position={[0, 0, 0.25]}
       onPointerMove={(e) => {
-        pointerWorldRef.current.copy(e.point);
+        pointerLocalRef.current.set(e.point.x, e.point.y);
         pointerActiveRef.current = true;
       }}
       onPointerOver={(e) => {
-        pointerWorldRef.current.copy(e.point);
+        pointerLocalRef.current.set(e.point.x, e.point.y);
         pointerActiveRef.current = true;
       }}
       onPointerOut={() => {
         pointerActiveRef.current = false;
       }}
+      onClick={(e) => {
+        e.stopPropagation();
+        onTriggerPulse(e.point.x, e.point.y);
+      }}
     >
-      <planeGeometry args={[7, 7]} />
+      <planeGeometry args={[6.4, 6.4]} />
       <meshBasicMaterial transparent opacity={0} depthWrite={false} />
     </mesh>
   );
 }
 
-export default function ParticleBustScene() {
+export default function ParticleBustScene({ activeAccent = null }) {
   const [webglOk] = useState(() => isWebGLAvailable());
   const [reducedMotion] = useState(() => prefersReducedMotion());
   const [particleData, setParticleData] = useState(null);
   const [inView, setInView] = useState(true);
   const [visible, setVisible] = useState(true);
+
   const containerRef = useRef(null);
-  const pointerWorldRef = useRef(new THREE.Vector3(0, 0, 0));
+  const pointerLocalRef = useRef(new THREE.Vector2(0, 0.1));
   const pointerActiveRef = useRef(false);
   const globalMouseRef = useRef({ x: 0, y: 0 });
+  const pulsesRef = useRef([
+    new THREE.Vector4(0, 0, -1, 0),
+    new THREE.Vector4(0, 0, -1, 0),
+  ]);
+  const nextPulseIdxRef = useRef(0);
+
+  const handleTriggerPulse = (x, y) => {
+    const slot = nextPulseIdxRef.current % 2;
+    nextPulseIdxRef.current += 1;
+    pulsesRef.current[slot].set(x, y, 0.0, 1.15);
+    soundEngine.playTransition();
+  };
 
   useEffect(() => {
     if (!webglOk) return;
@@ -438,7 +500,7 @@ export default function ParticleBustScene() {
     img.onload = () => {
       if (!mounted) return;
       const isCompact = window.innerWidth < 768;
-      setParticleData(sampleBustParticles(img, isCompact));
+      setParticleData(sampleSculptedBust(img, isCompact));
     };
     img.src = SHOWCASE_MEDIA.heroBust;
     return () => {
@@ -487,13 +549,18 @@ export default function ParticleBustScene() {
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-[400px] sm:h-[480px] lg:h-[560px] select-none cursor-crosshair"
-      aria-label="Interactive 3D GPU particle bust of Karna Vignesh — move cursor to disperse particles"
+      className="relative w-full h-[400px] sm:h-[480px] lg:h-[560px] select-none cursor-pointer"
+      aria-label="Interactive 3D obsidian sculpture of Karna Vignesh — hover for studio lighting and depth wave, click for sonar pulse"
     >
-      {/* Soft diffused upper-right gallery light behind sculpture */}
+      {/* Diffused upper-right gallery light subtly tinted by hovered showcase card */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-10 -right-8 w-80 h-80 rounded-full bg-[radial-gradient(circle,rgba(226,232,240,0.11)_0%,rgba(56,189,248,0.04)_42%,transparent_72%)] blur-2xl"
+        className="pointer-events-none absolute -top-10 -right-8 w-80 h-80 rounded-full blur-2xl transition-opacity duration-500"
+        style={{
+          background: activeAccent
+            ? `radial-gradient(circle, ${activeAccent}22 0%, rgba(226,232,240,0.06) 44%, transparent 72%)`
+            : "radial-gradient(circle, rgba(226,232,240,0.11) 0%, rgba(56,189,248,0.04) 42%, transparent 72%)",
+        }}
       />
 
       {!particleData && (
@@ -518,15 +585,19 @@ export default function ParticleBustScene() {
         >
           <ParticleBustMesh
             data={particleData}
-            pointerWorldRef={pointerWorldRef}
+            pointerLocalRef={pointerLocalRef}
             pointerActiveRef={pointerActiveRef}
             globalMouseRef={globalMouseRef}
+            pulsesRef={pulsesRef}
+            accentHex={activeAccent || DEFAULT_ACCENT}
+            accentBoost={Boolean(activeAccent)}
             reducedMotion={reducedMotion}
           />
           <AmbientDustMotes reducedMotion={reducedMotion} />
           <InteractiveHitPlane
-            pointerWorldRef={pointerWorldRef}
+            pointerLocalRef={pointerLocalRef}
             pointerActiveRef={pointerActiveRef}
+            onTriggerPulse={handleTriggerPulse}
           />
         </Canvas>
       )}
@@ -539,9 +610,12 @@ export default function ParticleBustScene() {
 
       {/* Minimal interaction cue */}
       <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 hidden sm:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#09090b]/80 border border-white/[0.08] backdrop-blur-md whitespace-nowrap">
-        <span className="w-1.5 h-1.5 rounded-full bg-sky-300/90 animate-pulse shrink-0" />
+        <span
+          className="w-1.5 h-1.5 rounded-full animate-pulse shrink-0 transition-colors duration-300"
+          style={{ backgroundColor: activeAccent || "#7dd3fc" }}
+        />
         <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400">
-          Move cursor to disturb particles
+          Hover to illuminate · Click for sonar pulse
         </span>
       </div>
     </div>

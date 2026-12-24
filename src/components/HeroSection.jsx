@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, FileText, Mail, ArrowDown, Sparkles } from "lucide-react";
 import { Github, Linkedin } from "./Icons";
@@ -66,6 +66,7 @@ const fadeUp = {
 };
 
 export default function HeroSection({ onOpenResume }) {
+  const [hoveredAccent, setHoveredAccent] = useState(null);
   const frameRefs = useRef([]);
   const targetMouse = useRef({ x: 0, y: 0 });
   const frameStates = useRef(FRAME_LAYOUTS.map(() => ({ x: 0, y: 0, rx: 0, ry: 0 })));
@@ -270,7 +271,11 @@ export default function HeroSection({ onOpenResume }) {
                     ref={(el) => {
                       frameRefs.current[idx] = el;
                     }}
-                    onMouseEnter={() => soundEngine.playHover()}
+                    onMouseEnter={() => {
+                      soundEngine.playHover();
+                      setHoveredAccent(frame.accent);
+                    }}
+                    onMouseLeave={() => setHoveredAccent(null)}
                     onClick={() => soundEngine.playClick()}
                     aria-label={`Explore ${frame.title}`}
                     style={{ transform: `rotate(${layout.baseRotate}deg)` }}
@@ -308,7 +313,7 @@ export default function HeroSection({ onOpenResume }) {
                   </div>
                 }
               >
-                <ParticleBustScene />
+                <ParticleBustScene activeAccent={hoveredAccent} />
               </Suspense>
             </div>
           </div>
